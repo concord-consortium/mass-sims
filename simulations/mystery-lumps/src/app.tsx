@@ -161,7 +161,7 @@ export function App() {
       tagline="Choose one test to distinguish lumps"
       infoModalContent={
         <p>
-          Five lumps were collected from a beach. Each one has enough material for a single test, so
+          Four lumps were collected from a beach. Each one has enough material for a single test, so
           choose carefully — but you can look at them and smell them as often as you like. Record
           what you observe; the simulation will not tell you what anything is.
         </p>

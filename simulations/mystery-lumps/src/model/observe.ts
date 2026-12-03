@@ -5,8 +5,7 @@ import type { LumpRecord } from "./trial";
 /** What a station draws. One per distinct thing a student can see or smell. */
 export type VisualKey =
   | "none"
-  | "crystals"
-  | "hard-smooth"
+  | "rough"
   | "waxy"
   | "dissolving"
   | "fizzing"
@@ -28,29 +27,13 @@ export interface PriorResult {
 
 const NOTHING = "The lump sits where it was put. Nothing changes.";
 
+// Each pair is deliberately word-for-word identical: handling sorts the lumps into a rough
+// pair and a waxy pair and must never split one.
 const HANDLE: Record<SubstanceId, Observation> = {
-  "sea-salt": {
-    caption: "A crust of small cube-shaped crystals. They crumble between your fingers.",
-    visual: "crystals",
-  },
-  // The two hard lumps and the two waxy lumps are deliberately word-for-word identical:
-  // handling sorts them into pairs and must never split a pair.
-  seashell: {
-    caption: "Hard and smooth, cool to the touch.",
-    visual: "hard-smooth",
-  },
-  "sea-glass": {
-    caption: "Hard and smooth, cool to the touch.",
-    visual: "hard-smooth",
-  },
-  paraffin: {
-    caption: "Waxy and pale. It gives a little under a fingernail.",
-    visual: "waxy",
-  },
-  "palm-oil": {
-    caption: "Waxy and pale. It gives a little under a fingernail.",
-    visual: "waxy",
-  },
+  "sea-salt": { caption: "Pale and rough.", visual: "rough" },
+  "shell-rock": { caption: "Pale and rough.", visual: "rough" },
+  paraffin: { caption: "Pale and waxy.", visual: "waxy" },
+  "palm-oil": { caption: "Pale and waxy.", visual: "waxy" },
 };
 
 /**
@@ -71,7 +54,7 @@ function inWater(substance: SubstanceId, vinegar: boolean): Observation {
       visual: "dissolving",
     };
   }
-  if (vinegar && substance === "seashell") {
+  if (vinegar && substance === "shell-rock") {
     return {
       caption: "A steady stream of small bubbles rises from the lump.",
       visual: "fizzing",
@@ -126,9 +109,6 @@ function inBath(substance: SubstanceId): Observation {
  * do so: palm oil, already part-oxidized, goes rancid, and refined paraffin yellows.
  */
 function underLamp(substance: SubstanceId): Observation {
-  if (substance === "sea-glass") {
-    return { caption: "The lump shines with a pale blue-white glow.", visual: "glowing" };
-  }
   if (substance === "palm-oil") {
     return {
       caption: "The lump glows a dull yellow-green. Its surface looks damp and darkened.",
@@ -172,13 +152,11 @@ function handled(substance: SubstanceId, prior: PriorResult | null): Observation
         visual: "fizzing",
       };
     case "glowing":
-      // Glowing alone changes nothing you can feel; what the fortnight did to palm oil does.
-      return substance === "palm-oil"
-        ? {
-            caption: "Greasier than it was, and tacky where the surface has darkened.",
-            visual: "glowing",
-          }
-        : HANDLE[substance];
+      // Only palm oil glows, and what the fortnight did to it is something you can feel.
+      return {
+        caption: "Greasier than it was, and tacky where the surface has darkened.",
+        visual: "glowing",
+      };
     default:
       return HANDLE[substance];
   }

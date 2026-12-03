@@ -10,33 +10,33 @@ describe("EvidencePanel", () => {
   });
 
   it("lists an examination and a test result in full", () => {
-    let trial = markExamined(makeEmptyTrial(), "2");
-    trial = applyTest(trial, "2", "water");
+    let trial = markExamined(makeEmptyTrial(), "X");
+    trial = applyTest(trial, "X", "water");
     const { getByText } = render(<EvidencePanel trial={trial} />);
-    // Lump 2 is the sea salt.
-    expect(getByText(/cube-shaped crystals/i)).toBeInTheDocument();
+    // Lump X is the sea salt.
+    expect(getByText(/pale and rough/i)).toBeInTheDocument();
     expect(getByText(/shrinks away to nothing/i)).toBeInTheDocument();
   });
 
   it("names the test alongside the observation", () => {
-    const trial = applyTest(makeEmptyTrial(), "1", "lamp");
+    const trial = applyTest(makeEmptyTrial(), "W", "lamp");
     const { getByText } = render(<EvidencePanel trial={trial} />);
     expect(getByText("UV lamp")).toBeInTheDocument();
   });
 
   it("records the mass before and after the test", () => {
-    // Lump 2 is the sea salt, which dissolves to nothing; lump 4 is palm oil, which melts but
+    // Lump X is the sea salt, which dissolves to nothing; lump Y is palm oil, which melts but
     // keeps all its mass.
-    let trial = applyTest(makeEmptyTrial(), "2", "water");
-    trial = applyTest(trial, "4", "bath");
+    let trial = applyTest(makeEmptyTrial(), "X", "water");
+    trial = applyTest(trial, "Y", "bath");
     const { getByText } = render(<EvidencePanel trial={trial} />);
     expect(getByText(/67\.3 g before the test, 0\.0 g after/)).toBeInTheDocument();
     expect(getByText(/35\.6 g before the test, 35\.6 g after/)).toBeInTheDocument();
   });
 
   it("holds back the outcome and the mass after until the test has finished running", () => {
-    const trial = applyTest(makeEmptyTrial(), "2", "water");
-    const { getByText, queryByText } = render(<EvidencePanel trial={trial} runningLump="2" />);
+    const trial = applyTest(makeEmptyTrial(), "X", "water");
+    const { getByText, queryByText } = render(<EvidencePanel trial={trial} runningLump="X" />);
     expect(getByText(/67\.3 g before the test\.$/)).toBeInTheDocument();
     expect(queryByText(/g after/)).not.toBeInTheDocument();
     expect(getByText(/running…/i)).toBeInTheDocument();

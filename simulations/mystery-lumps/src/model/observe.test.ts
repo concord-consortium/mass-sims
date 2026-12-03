@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 import { bathMeltStep, examine, massAfter, observe } from "./observe";
 
 describe("observe", () => {
-  it("names the salt by handling, and leaves two look-alike pairs", () => {
-    expect(observe("sea-salt", "handle").caption).toMatch(/crystals/);
+  it("sorts the lumps by handling into a rough pair and a waxy pair", () => {
+    expect(observe("sea-salt", "handle").caption).toBe("Pale and rough.");
+    expect(observe("paraffin", "handle").caption).toBe("Pale and waxy.");
     // The pairs read word for word the same — that is the whole point.
-    expect(observe("seashell", "handle").caption).toBe(observe("sea-glass", "handle").caption);
-    expect(observe("paraffin", "handle").caption).toBe(observe("palm-oil", "handle").caption);
+    expect(observe("shell-rock", "handle")).toEqual(observe("sea-salt", "handle"));
+    expect(observe("palm-oil", "handle")).toEqual(observe("paraffin", "handle"));
   });
 
-  it("fizzes only the seashell in vinegar", () => {
-    expect(observe("seashell", "vinegar").visual).toBe("fizzing");
-    for (const s of ["sea-glass", "palm-oil", "paraffin"] as const) {
+  it("fizzes only the shell rock in vinegar", () => {
+    expect(observe("shell-rock", "vinegar").visual).toBe("fizzing");
+    for (const s of ["palm-oil", "paraffin"] as const) {
       expect(observe(s, "vinegar").visual).toBe("none");
     }
     // Salt dissolves in vinegar too — it is mostly water — but without bubbles.
@@ -19,15 +20,15 @@ describe("observe", () => {
   });
 
   it("notes that the vinegar is in an open container, whatever happens", () => {
-    for (const s of ["seashell", "sea-salt", "paraffin"] as const) {
+    for (const s of ["shell-rock", "sea-salt", "paraffin"] as const) {
       expect(observe(s, "vinegar").caption).toMatch(/^In an open container\. /);
     }
-    expect(observe("seashell", "water").caption).not.toMatch(/open container/);
+    expect(observe("shell-rock", "water").caption).not.toMatch(/open container/);
   });
 
   it("dissolves the salt in water and leaves everything else alone", () => {
     expect(observe("sea-salt", "water").visual).toBe("dissolving");
-    for (const s of ["seashell", "sea-glass", "palm-oil", "paraffin"] as const) {
+    for (const s of ["shell-rock", "palm-oil", "paraffin"] as const) {
       expect(observe(s, "water").visual).toBe("none");
     }
   });
@@ -50,17 +51,16 @@ describe("observe", () => {
     expect(bathMeltStep("sea-salt")).toBeNull();
   });
 
-  it("leaves the salt, shell and glass alone in the bath, since the dish keeps them dry", () => {
-    for (const s of ["sea-salt", "seashell", "sea-glass"] as const) {
+  it("leaves the salt and shell rock alone in the bath, since the dish keeps them dry", () => {
+    for (const s of ["sea-salt", "shell-rock"] as const) {
       expect(observe(s, "bath").visual).toBe("none");
       expect(observe(s, "bath").caption).toMatch(/At 80 °C, nothing changes\.$/);
     }
   });
 
-  it("glows only the glass and the palm oil under the lamp", () => {
-    expect(observe("sea-glass", "lamp").visual).toBe("glowing");
+  it("glows only the palm oil under the lamp", () => {
     expect(observe("palm-oil", "lamp").visual).toBe("glowing");
-    expect(observe("seashell", "lamp").visual).toBe("none");
+    expect(observe("shell-rock", "lamp").visual).toBe("none");
     expect(observe("sea-salt", "lamp").visual).toBe("none");
   });
 
@@ -91,15 +91,14 @@ describe("observe", () => {
   });
 
   it("leaves a lump that its test did not change feeling the same", () => {
-    const fresh = observe("sea-glass", "handle").caption;
-    // Glass glows under the lamp but is otherwise untouched by it.
-    expect(observe("sea-glass", "handle", { test: "lamp" }).caption).toBe(fresh);
-    expect(observe("sea-glass", "handle", { test: "water" }).caption).toBe(fresh);
+    const fresh = observe("shell-rock", "handle").caption;
+    expect(observe("shell-rock", "handle", { test: "lamp" }).caption).toBe(fresh);
+    expect(observe("shell-rock", "handle", { test: "water" }).caption).toBe(fresh);
   });
 
   it("never interprets a result", () => {
-    const banned = /carbonate|calcium|wax is|salt is|glass is|it is .*(oil|wax|shell|glass|salt)/i;
-    for (const s of ["seashell", "sea-salt", "sea-glass", "palm-oil", "paraffin"] as const) {
+    const banned = /carbonate|calcium|wax is|salt is|shell is|it is .*(oil|wax|shell|rock|salt)/i;
+    for (const s of ["shell-rock", "sea-salt", "palm-oil", "paraffin"] as const) {
       for (const t of ["handle", "waft", "water", "vinegar", "bath", "lamp"] as const) {
         expect(observe(s, t).caption).not.toMatch(banned);
       }
@@ -112,9 +111,9 @@ describe("massAfter", () => {
     expect(massAfter("sea-salt", "water", 67.3)).toBe(0);
   });
 
-  it("loses a little when the shell fizzes, but not in plain water", () => {
-    expect(massAfter("seashell", "vinegar", 97.2)).toBe(96.8);
-    expect(massAfter("seashell", "water", 97.2)).toBe(97.2);
+  it("loses a little when the shell rock fizzes, but not in plain water", () => {
+    expect(massAfter("shell-rock", "vinegar", 97.2)).toBe(96.8);
+    expect(massAfter("shell-rock", "water", 97.2)).toBe(97.2);
   });
 
   it("keeps all its mass when it only melts or softens", () => {
@@ -130,9 +129,7 @@ describe("massAfter", () => {
 describe("examine", () => {
   it("describes the feel and the smell together, and draws what was felt", () => {
     const fresh = examine("palm-oil");
-    expect(fresh.caption).toBe(
-      "Waxy and pale. It gives a little under a fingernail. No smell to speak of.",
-    );
+    expect(fresh.caption).toBe("Pale and waxy. No smell to speak of.");
     expect(fresh.visual).toBe("waxy");
     expect(examine("palm-oil", { test: "lamp" }).caption).toMatch(/rancid/);
   });
