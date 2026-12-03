@@ -58,24 +58,17 @@ describe("observe", () => {
     }
   });
 
-  it("glows only the palm oil under the lamp", () => {
-    expect(observe("palm-oil", "lamp").visual).toBe("glowing");
-    expect(observe("shell-rock", "lamp").visual).toBe("none");
-    expect(observe("sea-salt", "lamp").visual).toBe("none");
-  });
-
-  it("degrades the paraffin over the lamp's two weeks", () => {
-    expect(observe("paraffin", "lamp").visual).toBe("degrading");
-    expect(observe("paraffin", "lamp").caption).toMatch(/yellow/);
-  });
-
-  it("gives up the rancid smell only after the lamp has worked on the palm oil", () => {
-    const lamped = { test: "lamp" } as const;
-    expect(observe("palm-oil", "waft", null).visual).toBe("no-smell");
-    expect(observe("palm-oil", "waft", { test: "bath" }).visual).toBe("no-smell");
-    expect(observe("palm-oil", "waft", lamped).visual).toBe("rancid");
-    // Nothing else smells, however it was treated.
-    expect(observe("paraffin", "waft", lamped).visual).toBe("no-smell");
+  it("finds no smell on any lump, however it was treated", () => {
+    for (const s of ["shell-rock", "sea-salt", "palm-oil", "paraffin"] as const) {
+      for (const prior of [
+        null,
+        { test: "water" },
+        { test: "vinegar" },
+        { test: "bath" },
+      ] as const) {
+        expect(observe(s, "waft", prior).visual).toBe("no-smell");
+      }
+    }
   });
 
   it("describes what the lump is like now, not what it was before its test", () => {
@@ -86,20 +79,18 @@ describe("observe", () => {
 
     // Salt that has dissolved cannot be picked up at all.
     expect(observe("sea-salt", "handle", { test: "water" }).caption).toMatch(/nothing left/i);
-    // Paraffin left under the lamp for a fortnight crumbles.
-    expect(observe("paraffin", "handle", { test: "lamp" }).caption).toMatch(/brittle|chalky/i);
   });
 
   it("leaves a lump that its test did not change feeling the same", () => {
     const fresh = observe("shell-rock", "handle").caption;
-    expect(observe("shell-rock", "handle", { test: "lamp" }).caption).toBe(fresh);
+    expect(observe("shell-rock", "handle", { test: "bath" }).caption).toBe(fresh);
     expect(observe("shell-rock", "handle", { test: "water" }).caption).toBe(fresh);
   });
 
   it("never interprets a result", () => {
     const banned = /carbonate|calcium|wax is|salt is|shell is|it is .*(oil|wax|shell|rock|salt)/i;
     for (const s of ["shell-rock", "sea-salt", "palm-oil", "paraffin"] as const) {
-      for (const t of ["handle", "waft", "water", "vinegar", "bath", "lamp"] as const) {
+      for (const t of ["handle", "waft", "water", "vinegar", "bath"] as const) {
         expect(observe(s, t).caption).not.toMatch(banned);
       }
     }
@@ -120,10 +111,6 @@ describe("massAfter", () => {
     expect(massAfter("palm-oil", "bath", 35.6)).toBe(35.6);
     expect(massAfter("paraffin", "bath", 34.2)).toBe(34.2);
   });
-
-  it("loses the crumbled corner after two weeks under the lamp", () => {
-    expect(massAfter("paraffin", "lamp", 34.2)).toBe(32.8);
-  });
 });
 
 describe("examine", () => {
@@ -131,6 +118,8 @@ describe("examine", () => {
     const fresh = examine("palm-oil");
     expect(fresh.caption).toBe("Pale and waxy. No smell to speak of.");
     expect(fresh.visual).toBe("waxy");
-    expect(examine("palm-oil", { test: "lamp" }).caption).toMatch(/rancid/);
+    expect(examine("palm-oil", { test: "bath" }).caption).toBe(
+      "A shallow, greasy pool. It smears under a finger. No smell to speak of.",
+    );
   });
 });

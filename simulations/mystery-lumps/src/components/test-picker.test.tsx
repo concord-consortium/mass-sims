@@ -5,12 +5,13 @@ import { TestPicker } from "./test-picker";
 const base = { test: "water" as const, running: false, onTestChange: () => undefined };
 
 describe("TestPicker", () => {
-  it("offers the four destructive tests under Choose a Test, and not the free ones", () => {
+  it("offers the three destructive tests under Choose a Test, and not the free ones", () => {
     const { getByRole, queryByRole } = render(<TestPicker {...base} />);
     expect(getByRole("group", { name: "Choose a Test" })).toBeInTheDocument();
-    for (const label of ["Water", "Vinegar", "Warm bath", "UV lamp"]) {
+    for (const label of ["Water", "Vinegar", "Warm bath"]) {
       expect(getByRole("button", { name: label })).toHaveClass("button");
     }
+    expect(queryByRole("button", { name: /uv lamp/i })).toBeNull();
     expect(queryByRole("button", { name: /look, feel, smell/i })).toBeNull();
   });
 
@@ -18,8 +19,8 @@ describe("TestPicker", () => {
     const onTestChange = vi.fn();
     const { getByRole } = render(<TestPicker {...base} onTestChange={onTestChange} />);
     expect(getByRole("button", { name: "Water" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(getByRole("button", { name: "UV lamp" }));
-    expect(onTestChange).toHaveBeenCalledWith("lamp");
+    fireEvent.click(getByRole("button", { name: "Warm bath" }));
+    expect(onTestChange).toHaveBeenCalledWith("bath");
   });
 
   it("holds the choice still while a test runs", () => {

@@ -1,4 +1,4 @@
-export type TestId = "handle" | "waft" | "water" | "vinegar" | "bath" | "lamp";
+export type TestId = "handle" | "waft" | "water" | "vinegar" | "bath";
 
 export interface TestMeta {
   label: string;
@@ -12,13 +12,7 @@ export const TESTS: Record<TestId, TestMeta> = {
   water: { label: "Water", consumes: true },
   vinegar: { label: "Vinegar", consumes: true },
   bath: { label: "Warm bath", consumes: true },
-  lamp: { label: "UV lamp", consumes: true },
 };
 
-/** The tests the picker offers — the destructive four, in the design's order. */
-export const CONSUMING_TESTS = [
-  "water",
-  "vinegar",
-  "bath",
-  "lamp",
-] as const satisfies readonly TestId[];
+/** The tests the picker offers — the destructive three, in the design's order. */
+export const CONSUMING_TESTS = ["water", "vinegar", "bath"] as const satisfies readonly TestId[];

@@ -9,10 +9,7 @@ export type VisualKey =
   | "waxy"
   | "dissolving"
   | "fizzing"
-  | "glowing"
   | "melting"
-  | "degrading"
-  | "rancid"
   | "no-smell";
 
 export interface Observation {
@@ -105,27 +102,6 @@ function inBath(substance: SubstanceId): Observation {
 }
 
 /**
- * Always two weeks under the lamp, long enough for both substances that break down under UV to
- * do so: palm oil, already part-oxidized, goes rancid, and refined paraffin yellows.
- */
-function underLamp(substance: SubstanceId): Observation {
-  if (substance === "palm-oil") {
-    return {
-      caption: "The lump glows a dull yellow-green. Its surface looks damp and darkened.",
-      visual: "glowing",
-    };
-  }
-  if (substance === "paraffin") {
-    return {
-      caption:
-        "The lump has turned yellow, its surface is powdery, and a corner has crumbled away.",
-      visual: "degrading",
-    };
-  }
-  return { caption: "The lump stays dark. Nothing changes.", visual: "none" };
-}
-
-/**
  * Handling a lump that has already been through a test describes what is there *now*, not what
  * was there before. The prior test's own outcome says what happened to it, so this reads that
  * rather than keeping a second table in step with the first.
@@ -141,42 +117,26 @@ function handled(substance: SubstanceId, prior: PriorResult | null): Observation
       return { caption: "There is nothing left to pick up.", visual: "dissolving" };
     case "melting":
       return { caption: "A shallow, greasy pool. It smears under a finger.", visual: "melting" };
-    case "degrading":
-      return {
-        caption: "Dry and brittle. It leaves a chalky powder on your fingers.",
-        visual: "degrading",
-      };
     case "fizzing":
       return {
         caption: "Rougher than it was, and pitted where the bubbles came from.",
         visual: "fizzing",
-      };
-    case "glowing":
-      // Only palm oil glows, and what the fortnight did to it is something you can feel.
-      return {
-        caption: "Greasier than it was, and tacky where the surface has darkened.",
-        visual: "glowing",
       };
     default:
       return HANDLE[substance];
   }
 }
 
-function waft(substance: SubstanceId, prior: PriorResult | null): Observation {
-  const degraded = substance === "palm-oil" && prior?.test === "lamp";
-  return degraded
-    ? { caption: "A sharp, rancid smell.", visual: "rancid" }
-    : { caption: "No smell to speak of.", visual: "no-smell" };
-}
+/** None of the four lumps smells, before its test or after. */
+const NO_SMELL: Observation = { caption: "No smell to speak of.", visual: "no-smell" };
 
 /**
  * What a student observes. Pure and exhaustive — every fact in the design spec's table lives
  * here and nowhere else, which is why the unit tests point at this function rather than at
  * the components that render it.
  *
- * `prior` is the lump's already-spent test. Handling and wafting both depend on it: a lump that
- * has melted feels like a pool rather than a block, and palm oil smells rancid once the lamp has
- * broken it down. The four destructive tests ignore it, since a lump only ever
+ * `prior` is the lump's already-spent test. Handling depends on it: a lump that has melted feels
+ * like a pool rather than a block. The three destructive tests ignore it, since a lump only ever
  * gets one of them.
  */
 export function observe(
@@ -188,15 +148,13 @@ export function observe(
     case "handle":
       return handled(substance, prior);
     case "waft":
-      return waft(substance, prior);
+      return NO_SMELL;
     case "water":
       return inWater(substance, false);
     case "vinegar":
       return inVinegar(substance);
     case "bath":
       return inBath(substance);
-    case "lamp":
-      return underLamp(substance);
   }
 }
 
@@ -211,9 +169,6 @@ export function massAfter(substance: SubstanceId, test: TestId, before: number):
     // Two minutes of fizzing carries off a little of the shell as gas.
     case "fizzing":
       return Math.round((before - 0.4) * 10) / 10;
-    // The corner that crumbled away.
-    case "degrading":
-      return Math.round(before * 0.96 * 10) / 10;
     default:
       return before;
   }
@@ -225,7 +180,7 @@ export function massAfter(substance: SubstanceId, test: TestId, before: number):
  */
 export function examine(substance: SubstanceId, prior: PriorResult | null = null): Observation {
   const feel = handled(substance, prior);
-  return { caption: `${feel.caption} ${waft(substance, prior).caption}`, visual: feel.visual };
+  return { caption: `${feel.caption} ${NO_SMELL.caption}`, visual: feel.visual };
 }
 
 /**

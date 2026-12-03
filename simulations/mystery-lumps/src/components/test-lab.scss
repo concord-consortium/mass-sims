@@ -58,8 +58,7 @@ $counter-button-inset: 6px;
 }
 
 // Placeholder apparatus. Each tool is a different silhouette so switching tests is visible
-// before any real art lands. Vessels stand on the counter like the lump does; the lamp is the
-// one piece that belongs in the air, so it hangs instead.
+// before any real art lands. Vessels stand on the counter like the lump does.
 .apparatus {
   position: absolute;
   left: 50%;
@@ -114,20 +113,6 @@ $counter-button-inset: 6px;
     border-top: none;
     border-radius: 0 0 6px 6px;
     background: rgba(255, 255, 255, 0.55);
-  }
-
-  // The lamp shines down from above rather than standing on the counter.
-  &.tool-lamp {
-    bottom: auto;
-    top: 52px;
-
-    &::before {
-      width: 70px;
-      height: 22px;
-      border-radius: 4px;
-      background: #6b4e9e;
-      box-shadow: 0 14px 20px -4px rgba(170, 120, 255, 0.75);
-    }
   }
 }
 
@@ -249,8 +234,8 @@ $counter-button-inset: 6px;
 }
 
 // Laid over the wall, below the timer, rather than taking a line of its own: the bench keeps
-// its full height whether or not there is a caption. The lamp is the only thing it can cover,
-// and the lump's result plays out below it on the counter.
+// its full height whether or not there is a caption. The lump's result plays out below it on
+// the counter.
 .bench-message {
   position: absolute;
   top: 48px;

@@ -8,10 +8,6 @@ describe("simDurationSeconds", () => {
     }
     expect(simDurationSeconds("bath")).toBe(360);
   });
-
-  it("always runs the lamp for two weeks", () => {
-    expect(simDurationSeconds("lamp")).toBe(1209600);
-  });
 });
 
 describe("formatSimTime", () => {

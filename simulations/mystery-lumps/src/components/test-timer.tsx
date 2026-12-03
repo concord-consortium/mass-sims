@@ -32,7 +32,7 @@ export interface TestTimerProps {
 /**
  * The bar that counts a test out. It always takes seven real seconds to fill, while the number
  * beside it counts whatever span of sim time the test stands for — two minutes in the vinegar,
- * two weeks under the lamp. Showing both is what keeps the compression honest rather than
+ * six in the bath. Showing both is what keeps the compression honest rather than
  * hidden: the student can see that the clock on screen is not the clock in the story.
  *
  * It hangs off the top of the bench the whole time rather than appearing for a run, so a student

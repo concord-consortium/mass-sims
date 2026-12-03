@@ -20,17 +20,9 @@
   &.visual-fizzing {
     background: radial-gradient(circle at 50% 70%, #cfe8ff 0 40%, #ededed 41%);
   }
-  &.visual-glowing {
-    background: #d8ffb0;
-    box-shadow: 0 0 10px 3px rgba(150, 255, 90, 0.7);
-  }
   &.visual-melting {
     background: linear-gradient(#f2efe2 0 40%, #e8dfa8 41%);
     border-radius: 0 0 16px 16px;
-  }
-  &.visual-degrading {
-    background: #ded7a0;
-    border-style: dotted;
   }
 }
 

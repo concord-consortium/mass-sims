@@ -19,23 +19,23 @@ describe("trial", () => {
   });
 
   it("spends a lump's one shot, and offers it no more", () => {
-    const trial = applyTest(makeEmptyTrial(), "Z", "lamp");
-    expect(trial.lumps.Z.result).toEqual({ test: "lamp" });
+    const trial = applyTest(makeEmptyTrial(), "Z", "bath");
+    expect(trial.lumps.Z.result).toEqual({ test: "bath" });
     expect(untestedLumps(trial)).toEqual(["W", "X", "Y"]);
   });
 
   it("refuses a second destructive test on the same lump", () => {
-    const once = applyTest(makeEmptyTrial(), "Z", "lamp");
+    const once = applyTest(makeEmptyTrial(), "Z", "bath");
     const twice = applyTest(once, "Z", "vinegar");
-    expect(twice.lumps.Z.result).toEqual({ test: "lamp" });
+    expect(twice.lumps.Z.result).toEqual({ test: "bath" });
     expect(twice).toBe(once); // unchanged, same reference
   });
 
   it("lets a lump be examined even after its test is spent", () => {
-    let trial = applyTest(makeEmptyTrial(), "Y", "lamp");
+    let trial = applyTest(makeEmptyTrial(), "Y", "bath");
     trial = markExamined(trial, "Y");
     expect(trial.lumps.Y.examined).toEqual({ before: false, after: true });
-    expect(trial.lumps.Y.result).toEqual({ test: "lamp" });
+    expect(trial.lumps.Y.result).toEqual({ test: "bath" });
   });
 
   it("keeps a before and an after observation apart", () => {

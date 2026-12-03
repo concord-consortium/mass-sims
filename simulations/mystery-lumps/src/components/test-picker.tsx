@@ -11,7 +11,7 @@ export interface TestPickerProps {
 }
 
 /**
- * The four destructive tests, down the right side of the Test Lab. Choosing one swaps the
+ * The three destructive tests, down the right side of the Test Lab. Choosing one swaps the
  * apparatus on the bench; nothing is spent until Run. Look, feel, smell is deliberately not
  * here — it is free, and sits with the lump instead.
  */

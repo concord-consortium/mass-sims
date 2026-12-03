@@ -37,7 +37,7 @@ export function App() {
     return { trials: [first] as Trial[], selectedId: first.id };
   });
   // The lump on the bench. It stays there after its test is spent — that window is the only
-  // time it can still be examined, which is how the rancid smell is found.
+  // time it can still be examined.
   const [selectedLump, setSelectedLump] = useState<LumpId | null>(null);
   const [test, setTest] = useState<TestId>(CONSUMING_TESTS[0]);
   // The bench caption. Transient and never persisted, so a reload shows the Data column's

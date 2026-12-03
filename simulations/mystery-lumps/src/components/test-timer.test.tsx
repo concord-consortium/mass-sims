@@ -32,12 +32,12 @@ describe("TestTimer", () => {
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "120");
   });
 
-  it("scales the same seven seconds to the lamp's much longer span", () => {
-    const { getByRole } = render(<TestTimer test="lamp" running={true} />);
+  it("scales the same seven seconds to the bath's longer span", () => {
+    const { getByRole } = render(<TestTimer test="bath" running={true} />);
     paint(0);
     paint(RUN_MS / 2);
-    // Seven real seconds either way; a fortnight is just counted in bigger numbers.
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "604800");
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 d of 14 d");
+    // Seven real seconds either way; the bath's six minutes are just counted in bigger numbers.
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "180");
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 min of 6 min");
   });
 });

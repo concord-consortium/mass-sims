@@ -22,41 +22,34 @@ the same thing:
 |---|---|---|---|---|
 | | paraffin wax | sea salt | palm oil | shell rock |
 
-One action is **free, repeatable and non-destructive**: *look, feel, smell*. Four are
-**destructive — each lump has material for exactly one**: water, vinegar, warm bath, UV lamp.
+One action is **free, repeatable and non-destructive**: *look, feel, smell*. Three are
+**destructive — each lump has material for exactly one**: water, vinegar, warm bath.
 
 ### Observations
 
 Nothing is interpreted for the student. Captions describe what happens; they never name a
 substance or a class of substance ("a steady stream of small bubbles", never "a carbonate").
 
-| | Handle | Water | Vinegar | Warm bath | UV lamp |
-|---|---|---|---|---|---|
-| **Sea salt** | pale and rough | dissolves away, water stays clear | dissolves away, no bubbles | nothing (it stays dry) | nothing |
-| **Shell rock** | pale and rough | nothing | **a steady stream of small bubbles** | nothing, at any temperature | nothing |
-| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs by 55 °C** | **glows**; two weeks also turns it rancid |
-| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, by 65 °C** | two weeks yellows it, chalks the surface, makes it brittle |
-
-Refined paraffin, shell rock and salt **do not fluoresce**. Only palm oil glows.
+| | Handle | Water | Vinegar | Warm bath |
+|---|---|---|---|---|
+| **Sea salt** | pale and rough | dissolves away, water stays clear | dissolves away, no bubbles | nothing (it stays dry) |
+| **Shell rock** | pale and rough | nothing | **a steady stream of small bubbles** | nothing, at any temperature |
+| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs by 55 °C** |
+| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, by 65 °C** |
 
 ### Settings
 
-Neither test with a range has a student-facing dial; each runs its whole range every time:
-
-- **Warm bath** — the lump sits in a dry dish inside the bath, so only heat reaches it, and one
-  run steps it through 35 °C, 55 °C and 65 °C (two simulated minutes at each), reporting every
-  step, phase changes included (each wax softens before it melts). The three temperatures are
-  written on the instrument and light in turn as the run goes. Palm oil melts by 55, paraffin by
-  65. Salt and shell rock never change.
-- **UV lamp** — always two weeks. Fluorescence shows at once; over the fortnight palm oil goes
-  rancid and paraffin yellows and chalks.
+The warm bath has no student-facing dial; it runs its whole range every time. The lump sits in
+a dry dish inside the bath, so only heat reaches it, and one run steps it through 35 °C, 55 °C
+and 65 °C (two simulated minutes at each), reporting every step, phase changes included (each
+wax softens before it melts). The three temperatures are written on the instrument and light in
+turn as the run goes. Palm oil melts by 55, paraffin by 65. Salt and shell rock never change.
 
 ### Smell
 
-**Smelling yields nothing until the lamp has done its work.** Fresh, all four lumps are small
-and odorless; only UV-degraded palm oil smells. This is deliberate: examining is free, so if the
-smell discriminated on its own it would solve the puzzle for nothing. It stays available afterwards,
-on any lump, so a student can go back and find the smell late.
+**No lump ever smells**, before its test or after. Examining is free, so a smell that
+discriminated would solve the puzzle for nothing. (A UV lamp test that turned palm oil rancid
+was dropped.)
 
 ### Mass
 
@@ -71,15 +64,14 @@ and split a pair for free. Only a change in mass counts as evidence.
 | Y palm oil | 0.89 | 40 | 35.6 |
 | Z shell rock | 2.70 | 36 | 97.2 |
 
-Dissolving takes the mass to 0. Shell rock in vinegar loses 0.4 g as gas; every vinegar note says the container is open, so the loss has an explanation. Paraffin after two weeks
-under the lamp loses 4% (the crumbled corner). Melting and softening change nothing, because
+Dissolving takes the mass to 0. Shell rock in vinegar loses 0.4 g as gas; every vinegar note says the container is open, so the loss has an explanation. Melting and softening change nothing, because
 the material is all still there.
 
 ### What the puzzle costs
 
 Handling leaves two look-alike pairs. One test on *one member* of a pair cracks that pair by
 elimination, so a sharp student finishes on **two tests** — water or vinegar for the rough
-pair, bath or lamp for the waxy pair. A student who wants a reaction behind every claim
+pair, the bath for the waxy pair. A student who wants a reaction behind every claim
 spends all four. That gap between "solved" and "evidenced" is the thing the
 paper assignment can ask about; the sim takes no position on it.
 
@@ -96,8 +88,8 @@ second way in, never as the only one.
 The Test Lab is a drawing of a lab bench with the chosen lump on it:
 
 - **Choose a Test** — a bubble down the right side of the Test Lab: water, vinegar, warm bath,
-  UV lamp. Choosing one brings that test's apparatus onto the bench: a tube of vinegar, the
-  lamp, and so on.
+  Choosing one brings that test's apparatus onto the bench: a tube of vinegar, a dry dish in
+  the bath, and so on.
 - **Look, feel, smell** — on the counter below where the lump rests, staying put when the lump goes to the apparatus; not in the test
   bubble, because it is free. One button reporting the feel and the smell together. Available
   whenever a lump is on the bench, before its test and after but not while it runs (that would
@@ -112,9 +104,8 @@ The latest observation's caption is laid over the bench's wall, below the timer,
 
 Running a test spends the lump. **It then leaves the tray**, because there is no material left
 to test — but it **stays on the bench until the student picks a different lump**. That window is
-the only time it can still be examined, and it is how the rancid smell is found: put palm oil
-under the lamp, then examine it before moving on. Clear the bench first and the smell is
-gone for that trial. Everything already observed stays in the Data column regardless.
+the only time it can still be examined, and how it feels after its test is evidence too.
+Everything already observed stays in the Data column regardless.
 
 **New** starts a fresh trial: four new lumps of the same four substances, every budget restored,
 and the previous trial's card stays on screen. **Reset Trial** clears the current trial's results
@@ -146,7 +137,7 @@ Scaffolded with `yarn new-sim mystery-lumps`; shared frame, controls and charts 
 ```
 src/model/
   substances.ts   the four substances and the fixed lump assignment
-  tests.ts        the six actions, and which consume material
+  tests.ts        the five actions, and which consume material
   observe.ts      observe(substance, test, prior?) -> { caption, visual }
 src/components/
   lump-row.tsx        the four lumps; click to put on the bench; holds end states
@@ -184,16 +175,13 @@ work a student saved earlier.
 ## Testing
 
 - **`observe()`** — every substance against every test, asserted against the
-  table above. The bath and lamp thresholds get their own cases on both sides of each boundary
-  (the bath's full 35/55/65 sequence for each wax, the rancid smell only after the lamp).
+  table above. The bath's full 35/55/65 sequence gets its own case for each wax.
 - **The one-shot rule** — a lump with a result is absent from the Lump dropdown; `New` restores
   every budget; `Reset Trial` restores the current trial's.
-- **Free action** — examining never consumes a lump, and finds no smell until the lamp has
-  degraded the palm oil.
+- **Free action** — examining never consumes a lump, and finds no smell on any lump.
 - **Saved state** — a round trip through `SavedState` reproduces the trials and the selection.
 
 ## Deliberately out of scope
 
 Identification UI and any notion of a right answer. Scoring. Varying the lump assignment per
-student — rejected for fairness. A fifth substance (sea glass was dropped), and the fluorescence
-of anything but palm oil.
+student — rejected for fairness. A fifth substance (sea glass was dropped). A UV lamp test (also dropped).

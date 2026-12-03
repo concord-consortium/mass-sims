@@ -31,8 +31,6 @@ describe("TestLab", () => {
     expect(getByText(/tube of vinegar/i)).toBeInTheDocument();
     rerender(<TestLab {...base} selectedLump="W" test="bath" />);
     expect(getByText(/dry dish in a warm bath/i)).toBeInTheDocument();
-    rerender(<TestLab {...base} selectedLump="W" test="lamp" />);
-    expect(getByText(/uv lamp, two weeks/i)).toBeInTheDocument();
   });
 
   it("writes the bath's temperatures on it and lights each in turn as the run goes", () => {
@@ -52,7 +50,7 @@ describe("TestLab", () => {
   });
 
   it("keeps a spent lump on the bench", () => {
-    const trial = applyTest(makeEmptyTrial(), "Y", "lamp");
+    const trial = applyTest(makeEmptyTrial(), "Y", "bath");
     const { getByText } = render(<TestLab {...base} trial={trial} selectedLump="Y" />);
     expect(getByText("Sample Y")).toBeInTheDocument();
   });
@@ -75,11 +73,11 @@ describe("TestLab", () => {
   // zero without painting first would pass even if nothing reset it, since jsdom never paints.
   it("restarts the bar when the chosen test changes", () => {
     const { getByRole, rerender } = render(
-      <TestLab {...base} selectedLump="W" test="lamp" running={true} />,
+      <TestLab {...base} selectedLump="W" test="bath" running={true} />,
     );
     paint(0);
     paint(RUN_MS);
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1209600");
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "360");
 
     rerender(<TestLab {...base} selectedLump="W" test="water" running={true} />);
     const bar = getByRole("progressbar");
@@ -103,9 +101,9 @@ describe("TestLab", () => {
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });
 
-  it("counts the lamp out over two weeks", () => {
-    const { getByRole } = render(<TestLab {...base} selectedLump="W" test="lamp" running={true} />);
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuemax", "1209600");
+  it("counts the bath out over two minutes at each step", () => {
+    const { getByRole } = render(<TestLab {...base} selectedLump="W" test="bath" running={true} />);
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuemax", "360");
   });
 
   it("sends the lump to the apparatus for a run, and leaves it there once spent", () => {
@@ -133,9 +131,9 @@ describe("TestLab", () => {
 
   it("shows the latest observation", () => {
     const { getByText } = render(
-      <TestLab {...base} selectedLump="W" message="A sharp, rancid smell." />,
+      <TestLab {...base} selectedLump="W" message="No smell to speak of." />,
     );
-    expect(getByText("A sharp, rancid smell.")).toBeInTheDocument();
+    expect(getByText("No smell to speak of.")).toBeInTheDocument();
   });
 
   it("keeps Look, feel, smell on the counter, and out of reach while a test runs", () => {

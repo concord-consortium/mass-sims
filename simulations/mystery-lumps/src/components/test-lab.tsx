@@ -36,7 +36,7 @@ export interface TestLabProps {
  * has run, Reset replaces Run, because the lump has nothing left to test.
  *
  * A spent lump stays here until a different one is picked, which is the window in which it can
- * still be examined — the only route to the rancid smell after the lamp.
+ * still be examined: how it feels after its test is evidence too.
  */
 export function TestLab({
   trial,
@@ -123,7 +123,6 @@ const TOOL_LABELS: Record<TestId, string> = {
   water: "beaker of water",
   vinegar: "tube of vinegar",
   bath: "dry dish in a warm bath",
-  lamp: "UV lamp, two weeks",
   handle: "",
   waft: "",
 };

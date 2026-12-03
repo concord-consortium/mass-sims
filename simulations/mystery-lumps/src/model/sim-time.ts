@@ -6,21 +6,17 @@ import type { TestId } from "./tests";
  *
  * Water and vinegar run for two minutes, which is long enough for a lump to dissolve and short
  * enough that a student would plausibly stand and watch. The bath spends two minutes at each of
- * its temperatures. The lamp always runs for two weeks, long enough for UV to break down what it
- * can.
+ * its temperatures.
  *
  * This is the one place a duration is written down. The meter counts it out and the caption
  * quotes it, so they cannot disagree.
  */
 export function simDurationSeconds(test: TestId): number {
-  if (test === "lamp") return TWO_WEEKS;
   if (test === "bath") return TWO_MINUTES * BATH_STEPS.length;
   return TWO_MINUTES;
 }
 
 const TWO_MINUTES = 120;
-
-const TWO_WEEKS = 14 * 24 * 60 * 60;
 
 /**
  * A duration in the unit a person would actually say it in — "45 s", "2 min", "6 h", "14 d".

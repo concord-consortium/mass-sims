@@ -19,9 +19,9 @@ describe("EvidencePanel", () => {
   });
 
   it("names the test alongside the observation", () => {
-    const trial = applyTest(makeEmptyTrial(), "W", "lamp");
+    const trial = applyTest(makeEmptyTrial(), "W", "bath");
     const { getByText } = render(<EvidencePanel trial={trial} />);
-    expect(getByText("UV lamp")).toBeInTheDocument();
+    expect(getByText("Warm bath")).toBeInTheDocument();
   });
 
   it("records the mass before and after the test", () => {
