@@ -64,7 +64,7 @@ function inWater(substance: SubstanceId, vinegar: boolean): Observation {
 }
 
 /** °C. One bath run warms the same lump through each in turn and reports every step. */
-export const BATH_STEPS = [30, 45, 80] as const;
+export const BATH_STEPS = [35, 55, 65] as const;
 
 /** °C. Only the two waxes melt in the bath's range, and palm oil goes well before paraffin. */
 const MELTING_POINT: Partial<Record<SubstanceId, number>> = { "palm-oil": 40, paraffin: 60 };

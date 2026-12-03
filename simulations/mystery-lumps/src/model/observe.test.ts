@@ -33,17 +33,17 @@ describe("observe", () => {
     }
   });
 
-  it("steps the bath through 30, 45 and 80 °C, splitting the waxes between the steps", () => {
+  it("steps the bath through 35, 55 and 65 °C, splitting the waxes between the steps", () => {
     expect(observe("palm-oil", "bath")).toEqual({
       caption:
-        "In a dry dish inside the bath. At 30 °C, nothing changes. At 45 °C, the lump softens " +
-        "and slumps, then runs into a pool at the bottom of the dish. At 80 °C, the pool stays liquid.",
+        "In a dry dish inside the bath. At 35 °C, nothing changes. At 55 °C, the lump softens " +
+        "and slumps, then runs into a pool at the bottom of the dish. At 65 °C, the pool stays liquid.",
       visual: "melting",
     });
     expect(observe("paraffin", "bath")).toEqual({
       caption:
-        "In a dry dish inside the bath. At 30 °C, nothing changes. At 45 °C, nothing changes. " +
-        "At 80 °C, the lump turns glossy and soft, sags, then melts into a clear pool in the dish.",
+        "In a dry dish inside the bath. At 35 °C, nothing changes. At 55 °C, nothing changes. " +
+        "At 65 °C, the lump turns glossy and soft, sags, then melts into a clear pool in the dish.",
       visual: "melting",
     });
     expect(bathMeltStep("palm-oil")).toBe(1);
@@ -54,7 +54,7 @@ describe("observe", () => {
   it("leaves the salt and shell rock alone in the bath, since the dish keeps them dry", () => {
     for (const s of ["sea-salt", "shell-rock"] as const) {
       expect(observe(s, "bath").visual).toBe("none");
-      expect(observe(s, "bath").caption).toMatch(/At 80 °C, nothing changes\.$/);
+      expect(observe(s, "bath").caption).toMatch(/At 65 °C, nothing changes\.$/);
     }
   });
 

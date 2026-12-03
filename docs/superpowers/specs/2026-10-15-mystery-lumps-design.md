@@ -34,8 +34,8 @@ substance or a class of substance ("a steady stream of small bubbles", never "a 
 |---|---|---|---|---|---|
 | **Sea salt** | pale and rough | dissolves away, water stays clear | dissolves away, no bubbles | nothing (it stays dry) | nothing |
 | **Shell rock** | pale and rough | nothing | **a steady stream of small bubbles** | nothing, at any temperature | nothing |
-| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs by 45 °C** | **glows**; two weeks also turns it rancid |
-| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, by 80 °C** | two weeks yellows it, chalks the surface, makes it brittle |
+| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs by 55 °C** | **glows**; two weeks also turns it rancid |
+| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, by 65 °C** | two weeks yellows it, chalks the surface, makes it brittle |
 
 Refined paraffin, shell rock and salt **do not fluoresce**. Only palm oil glows.
 
@@ -44,10 +44,10 @@ Refined paraffin, shell rock and salt **do not fluoresce**. Only palm oil glows.
 Neither test with a range has a student-facing dial; each runs its whole range every time:
 
 - **Warm bath** — the lump sits in a dry dish inside the bath, so only heat reaches it, and one
-  run steps it through 30 °C, 45 °C and 80 °C (two simulated minutes at each), reporting every
+  run steps it through 35 °C, 55 °C and 65 °C (two simulated minutes at each), reporting every
   step, phase changes included (each wax softens before it melts). The three temperatures are
-  written on the instrument and light in turn as the run goes. Palm oil melts by 45, paraffin by
-  80. Salt and shell rock never change.
+  written on the instrument and light in turn as the run goes. Palm oil melts by 55, paraffin by
+  65. Salt and shell rock never change.
 - **UV lamp** — always two weeks. Fluorescence shows at once; over the fortnight palm oil goes
   rancid and paraffin yellows and chalks.
 
@@ -185,7 +185,7 @@ work a student saved earlier.
 
 - **`observe()`** — every substance against every test, asserted against the
   table above. The bath and lamp thresholds get their own cases on both sides of each boundary
-  (the bath's full 30/45/80 sequence for each wax, the rancid smell only after the lamp).
+  (the bath's full 35/55/65 sequence for each wax, the rancid smell only after the lamp).
 - **The one-shot rule** — a lump with a result is absent from the Lump dropdown; `New` restores
   every budget; `Reset Trial` restores the current trial's.
 - **Free action** — examining never consumes a lump, and finds no smell until the lamp has

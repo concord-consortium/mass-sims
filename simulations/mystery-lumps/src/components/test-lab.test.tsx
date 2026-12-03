@@ -40,15 +40,15 @@ describe("TestLab", () => {
       <TestLab {...base} selectedLump="Y" test="bath" running={true} />,
     );
     const current = () => container.querySelector(".bath-dial .current")?.textContent ?? null;
-    expect(getByText("45 °C")).toBeInTheDocument();
+    expect(getByText("55 °C")).toBeInTheDocument();
     paint(0);
     expect(current()).toBeNull();
     paint(RUN_MS * 0.1);
-    expect(current()).toBe("30 °C");
+    expect(current()).toBe("35 °C");
     paint(RUN_MS * 0.5);
-    expect(current()).toBe("45 °C");
+    expect(current()).toBe("55 °C");
     paint(RUN_MS);
-    expect(current()).toBe("80 °C");
+    expect(current()).toBe("65 °C");
   });
 
   it("keeps a spent lump on the bench", () => {
