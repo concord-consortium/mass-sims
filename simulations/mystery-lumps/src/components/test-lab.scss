@@ -49,9 +49,10 @@ $counter-button-inset: 6px;
   }
 }
 
+// Starts below the timer, at the same line as the caption.
 .bench-prompt {
   margin: 0;
-  padding: 16px;
+  padding: 48px 16px 16px;
   text-align: center;
   font-size: 12px;
   opacity: 0.8;
