@@ -31,7 +31,7 @@ export interface TestLabProps {
  * on the bench with the apparatus for the chosen test, and a caption laid over it for whatever
  * was last observed.
  *
- * Look, feel, smell sits on the counter where the lump rests, and stays there when the lump
+ * Look and feel sits on the counter where the lump rests, and stays there when the lump
  * goes to the apparatus; it is free, so it is never part of the test area. Run and Reset Test share the bench's bottom-right corner: once a lump's test
  * has run, Reset replaces Run, because the lump has nothing left to test.
  *
@@ -87,7 +87,7 @@ export function TestLab({
                 isDisabled={running}
                 action="lump_examined"
               >
-                <span aria-hidden="true">🔍</span> Look, feel, smell
+                <span aria-hidden="true">🔍</span> Look and feel
               </Button>
             </>
           )}
@@ -124,7 +124,6 @@ const TOOL_LABELS: Record<TestId, string> = {
   vinegar: "tube of vinegar",
   bath: "dry dish in a warm bath",
   handle: "",
-  waft: "",
 };
 
 /**

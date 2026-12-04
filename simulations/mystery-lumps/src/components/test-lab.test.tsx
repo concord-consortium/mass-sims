@@ -130,23 +130,21 @@ describe("TestLab", () => {
   });
 
   it("shows the latest observation", () => {
-    const { getByText } = render(
-      <TestLab {...base} selectedLump="W" message="No smell to speak of." />,
-    );
-    expect(getByText("No smell to speak of.")).toBeInTheDocument();
+    const { getByText } = render(<TestLab {...base} selectedLump="W" message="Pale and waxy." />);
+    expect(getByText("Pale and waxy.")).toBeInTheDocument();
   });
 
-  it("keeps Look, feel, smell on the counter, and out of reach while a test runs", () => {
+  it("keeps Look and feel on the counter, and out of reach while a test runs", () => {
     const { getByRole, queryByRole, rerender } = render(<TestLab {...base} selectedLump={null} />);
-    expect(queryByRole("button", { name: /look, feel, smell/i })).toBeNull();
+    expect(queryByRole("button", { name: /look and feel/i })).toBeNull();
     rerender(<TestLab {...base} selectedLump="W" />);
-    const examine = getByRole("button", { name: /look, feel, smell/i });
+    const examine = getByRole("button", { name: /look and feel/i });
     // It stays on the counter rather than travelling to the apparatus with the lump.
     expect(examine.closest(".bench-lump")).toBeNull();
     expect(examine).toBeEnabled();
     rerender(<TestLab {...base} selectedLump="W" running={true} />);
     // Examining mid-run would describe the result before the test had finished.
-    expect(getByRole("button", { name: /look, feel, smell/i })).toBeDisabled();
+    expect(getByRole("button", { name: /look and feel/i })).toBeDisabled();
   });
 
   it("swaps Run for Reset Test once the lump's test has run", () => {

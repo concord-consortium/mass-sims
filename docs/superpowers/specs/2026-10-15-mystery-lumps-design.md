@@ -22,7 +22,7 @@ the same thing:
 |---|---|---|---|---|
 | | paraffin wax | sea salt | palm oil | shell rock |
 
-One action is **free, repeatable and non-destructive**: *look, feel, smell*. Three are
+One action is **free, repeatable and non-destructive**: *look and feel*. Three are
 **destructive — each lump has material for exactly one**: water, vinegar, warm bath.
 
 ### Observations
@@ -44,12 +44,6 @@ a dry dish inside the bath, so only heat reaches it, and one run steps it throug
 and 65 °C (two simulated minutes at each), reporting every step, phase changes included (each
 wax softens before it melts). The three temperatures are written on the instrument and light in
 turn as the run goes. Palm oil melts by 55, paraffin by 65. Salt and shell rock never change.
-
-### Smell
-
-**No lump ever smells**, before its test or after. Examining is free, so a smell that
-discriminated would solve the puzzle for nothing. (A UV lamp test that turned palm oil rancid
-was dropped.)
 
 ### Mass
 
@@ -87,11 +81,11 @@ second way in, never as the only one.
 
 The Test Lab is a drawing of a lab bench with the chosen lump on it:
 
-- **Choose a Test** — a bubble down the right side of the Test Lab: water, vinegar, warm bath,
+- **Choose a Test** — a bubble down the right side of the Test Lab: water, vinegar, warm bath.
   Choosing one brings that test's apparatus onto the bench: a tube of vinegar, a dry dish in
   the bath, and so on.
-- **Look, feel, smell** — on the counter below where the lump rests, staying put when the lump goes to the apparatus; not in the test
-  bubble, because it is free. One button reporting the feel and the smell together. Available
+- **Look and feel** — on the counter below where the lump rests, staying put when the lump goes
+  to the apparatus; not in the test bubble, because it is free. Available
   whenever a lump is on the bench, before its test and after but not while it runs (that would
   give the result away early), and never consuming it. What it reports changes as the lump does: palm
   oil is waxy and pale beforehand and a greasy pool after the bath, dissolved salt cannot be
@@ -142,7 +136,7 @@ src/model/
 src/components/
   lump-row.tsx        the four lumps; click to put on the bench; holds end states
   test-stage.tsx      the apparatus a lump animates into, in place
-  test-lab.tsx        the bench: apparatus, lump, Look/feel/smell, Run / Reset Test
+  test-lab.tsx        the bench: apparatus, lump, Look and feel, Run / Reset Test
   test-picker.tsx     the Choose a Test bubble
   trial-card-body.tsx what fills a shared <TrialCard>
   evidence-panel.tsx  the Data region
@@ -178,10 +172,10 @@ work a student saved earlier.
   table above. The bath's full 35/55/65 sequence gets its own case for each wax.
 - **The one-shot rule** — a lump with a result is absent from the Lump dropdown; `New` restores
   every budget; `Reset Trial` restores the current trial's.
-- **Free action** — examining never consumes a lump, and finds no smell on any lump.
+- **Free action** — examining never consumes a lump.
 - **Saved state** — a round trip through `SavedState` reproduces the trials and the selection.
 
 ## Deliberately out of scope
 
 Identification UI and any notion of a right answer. Scoring. Varying the lump assignment per
-student — rejected for fairness. A fifth substance (sea glass was dropped). A UV lamp test (also dropped).
+student — rejected for fairness. A fifth substance (sea glass was dropped). A UV lamp test and smell (also dropped).

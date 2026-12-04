@@ -2,15 +2,8 @@ import type { SubstanceId } from "./substances";
 import type { TestId } from "./tests";
 import type { LumpRecord } from "./trial";
 
-/** What a station draws. One per distinct thing a student can see or smell. */
-export type VisualKey =
-  | "none"
-  | "rough"
-  | "waxy"
-  | "dissolving"
-  | "fizzing"
-  | "melting"
-  | "no-smell";
+/** What a station draws. One per distinct thing a student can see or feel. */
+export type VisualKey = "none" | "rough" | "waxy" | "dissolving" | "fizzing" | "melting";
 
 export interface Observation {
   /** Describes what happens. Never names a substance or a class of substance. */
@@ -107,9 +100,9 @@ function inBath(substance: SubstanceId): Observation {
  * rather than keeping a second table in step with the first.
  */
 function handled(substance: SubstanceId, prior: PriorResult | null): Observation {
-  // Only a destructive test is ever stored as a result, but guard anyway: handling or wafting
-  // changes nothing, so there would be nothing new to describe.
-  if (!prior || prior.test === "handle" || prior.test === "waft") return HANDLE[substance];
+  // Only a destructive test is ever stored as a result, but guard anyway: handling changes
+  // nothing, so there would be nothing new to describe.
+  if (!prior || prior.test === "handle") return HANDLE[substance];
 
   const outcome = observe(substance, prior.test);
   switch (outcome.visual) {
@@ -126,9 +119,6 @@ function handled(substance: SubstanceId, prior: PriorResult | null): Observation
       return HANDLE[substance];
   }
 }
-
-/** None of the four lumps smells, before its test or after. */
-const NO_SMELL: Observation = { caption: "No smell to speak of.", visual: "no-smell" };
 
 /**
  * What a student observes. Pure and exhaustive — every fact in the design spec's table lives
@@ -147,8 +137,6 @@ export function observe(
   switch (test) {
     case "handle":
       return handled(substance, prior);
-    case "waft":
-      return NO_SMELL;
     case "water":
       return inWater(substance, false);
     case "vinegar":
@@ -174,13 +162,9 @@ export function massAfter(substance: SubstanceId, test: TestId, before: number):
   }
 }
 
-/**
- * Look, feel, smell: one free action, so the caption is the feel and the smell together. The
- * picture is what looking and feeling reveal; a smell has nothing to draw.
- */
+/** Look and feel: the one free action. */
 export function examine(substance: SubstanceId, prior: PriorResult | null = null): Observation {
-  const feel = handled(substance, prior);
-  return { caption: `${feel.caption} ${NO_SMELL.caption}`, visual: feel.visual };
+  return handled(substance, prior);
 }
 
 /**

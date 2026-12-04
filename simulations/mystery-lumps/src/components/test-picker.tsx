@@ -12,7 +12,7 @@ export interface TestPickerProps {
 
 /**
  * The three destructive tests, down the right side of the Test Lab. Choosing one swaps the
- * apparatus on the bench; nothing is spent until Run. Look, feel, smell is deliberately not
+ * apparatus on the bench; nothing is spent until Run. Look and feel is deliberately not
  * here — it is free, and sits with the lump instead.
  */
 export function TestPicker({ test, running, onTestChange }: TestPickerProps) {
