@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bathMeltStep, examine, massAfter, observe } from "./observe";
+import { bathMeltStep, examine, massAfter, massPartWay, observe } from "./observe";
 
 describe("observe", () => {
   it("sorts the lumps by handling into a rough pair and a waxy pair", () => {
@@ -92,6 +92,13 @@ describe("massAfter", () => {
   it("loses a little when the shell rock fizzes, but not in plain water", () => {
     expect(massAfter("shell-rock", "vinegar", 97.2)).toBe(96.8);
     expect(massAfter("shell-rock", "water", 97.2)).toBe(97.2);
+  });
+
+  it("loses dissolving mass fast at first, and fizzing mass steadily", () => {
+    // Half dissolved by size leaves an eighth of the mass.
+    expect(massPartWay("sea-salt", "water", 67.3, 0.5)).toBe(8.4);
+    expect(massPartWay("shell-rock", "vinegar", 97.2, 0.5)).toBe(97.0);
+    expect(massPartWay("paraffin", "bath", 34.2, 0.5)).toBe(34.2);
   });
 
   it("keeps all its mass when it only melts or softens", () => {

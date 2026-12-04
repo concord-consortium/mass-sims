@@ -151,15 +151,35 @@ export function observe(
  * the material is all still there, just in another shape.
  */
 export function massAfter(substance: SubstanceId, test: TestId, before: number): number {
+  return massPartWay(substance, test, before, 1);
+}
+
+/**
+ * What the scale reads `reacted` of the way through the reaction, 0 to 1.
+ *
+ * A dissolving lump is eaten from its surface inward, so its size falls steadily and its mass
+ * with the cube of it: quickly at first, then slowly. Fizzing gives off gas at a steady rate.
+ */
+export function massPartWay(
+  substance: SubstanceId,
+  test: TestId,
+  before: number,
+  reacted: number,
+): number {
+  const r = Math.min(1, Math.max(0, reacted));
+  let lost: number;
   switch (observe(substance, test).visual) {
     case "dissolving":
-      return 0;
+      lost = before * (1 - (1 - r) ** 3);
+      break;
     // Two minutes of fizzing carries off a little of the shell as gas.
     case "fizzing":
-      return Math.round((before - 0.4) * 10) / 10;
+      lost = 0.4 * r;
+      break;
     default:
-      return before;
+      lost = 0;
   }
+  return Math.round((before - lost) * 10) / 10;
 }
 
 /** Look and feel: the one free action. */

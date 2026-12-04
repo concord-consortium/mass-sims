@@ -169,19 +169,35 @@ describe("TestLab", () => {
     expect(queryByRole("button", { name: /reset trial/i })).toBeNull();
   });
 
-  it("weighs the lump on the bench, holding the reading until its test has finished", () => {
+  it("weighs the lump on the bench, the reading falling as the gas fizzes off", () => {
     const scale = () => getByRole("status", { name: "Scale" });
     const { getByRole, rerender } = render(<TestLab {...base} selectedLump={null} />);
     expect(scale()).toHaveTextContent("— g");
 
-    // Z is the shell rock, which loses a little to the gas it gives off in vinegar.
+    // Z is the shell rock, which loses 0.4 g to the gas it gives off in vinegar.
     rerender(<TestLab {...base} selectedLump="Z" />);
     expect(scale()).toHaveTextContent("97.2 g");
     const trial = applyTest(makeEmptyTrial(), "Z", "vinegar");
-    rerender(<TestLab {...base} trial={trial} selectedLump="Z" running={true} />);
+    rerender(<TestLab {...base} trial={trial} selectedLump="Z" running={true} timerEpoch={1} />);
+    paint(0);
     expect(scale()).toHaveTextContent("97.2 g");
-    rerender(<TestLab {...base} trial={trial} selectedLump="Z" />);
+    // Halfway between the lump reaching the vinegar and the end of the run.
+    paint((800 + RUN_MS) / 2);
+    expect(scale()).toHaveTextContent("97.0 g");
+    paint(RUN_MS);
     expect(scale()).toHaveTextContent("96.8 g");
+    rerender(<TestLab {...base} trial={trial} selectedLump="Z" timerEpoch={1} />);
+    expect(scale()).toHaveTextContent("96.8 g");
+  });
+
+  it("reaches zero as a dissolving lump disappears, not at the end of the run", () => {
+    const trial = applyTest(makeEmptyTrial(), "X", "water");
+    const { getByRole } = render(
+      <TestLab {...base} trial={trial} selectedLump="X" running={true} />,
+    );
+    paint(0);
+    paint(800 + 1700);
+    expect(getByRole("status", { name: "Scale" })).toHaveTextContent("0.0 g");
   });
 
   it("reads zero once the lump has dissolved away", () => {

@@ -1,6 +1,6 @@
 import { Button } from "@concord-consortium/mass-sims-shared";
 import clsx from "clsx";
-import { BATH_STEPS, bathMeltStep, lastSeen, massAfter } from "../model/observe";
+import { BATH_STEPS, bathMeltStep, lastSeen, massPartWay, observe } from "../model/observe";
 import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId, startingMass } from "../model/substances";
 import type { TestId } from "../model/tests";
 import type { Trial } from "../model/trial";
@@ -56,13 +56,6 @@ export function TestLab({
   const spent = record?.result != null;
 
   const timerKey = `${timerEpoch}:${test}`;
-  // Like the Data column, the scale holds the before reading until the run has finished.
-  const mass =
-    selectedLump === null || substance === null
-      ? null
-      : record?.result && !running
-        ? massAfter(substance, record.result.test, startingMass(selectedLump))
-        : startingMass(selectedLump);
 
   return (
     <div className="test-lab">
@@ -110,7 +103,13 @@ export function TestLab({
                 <span aria-hidden="true">🔍</span> Look and feel
               </Button>
             )}
-            <Scale mass={mass} />
+            <Scale
+              key={timerKey}
+              substance={substance}
+              before={selectedLump === null ? null : startingMass(selectedLump)}
+              test={record?.result?.test ?? null}
+              running={running}
+            />
             {spent ? (
               <Button onPress={onResetTest} isDisabled={running}>
                 Reset Test
@@ -162,21 +161,51 @@ function BathDial({ running }: { running: boolean }) {
   );
 }
 
+interface ScaleProps {
+  substance: SubstanceId | null;
+  /** The lump's mass before any test, or null with nothing on the bench. */
+  before: number | null;
+  /** The lump's test, once it has been run. */
+  test: TestId | null;
+  running: boolean;
+}
+
 /**
- * A digital scale built into the counter, reading the lump on the bench. Keyed on the reading,
- * so a change remounts it and replays the flash that draws the eye to the new number.
+ * A digital scale built into the counter, reading the lump on the bench. During a run the reading
+ * follows the reaction as the bench draws it. Keyed with the timer, so a new run starts it from
+ * the beginning.
  */
-function Scale({ mass }: { mass: number | null }) {
-  const reading = mass === null ? "—" : mass.toFixed(1);
+function Scale({ substance, before, test, running }: ScaleProps) {
+  const progress = useRunProgress(running);
+  let reading = "—";
+  if (substance !== null && before !== null) {
+    const reacted = test === null ? 0 : running ? reactedBy(substance, test, progress) : 1;
+    reading =
+      test === null ? before.toFixed(1) : massPartWay(substance, test, before, reacted).toFixed(1);
+  }
   return (
-    <output key={reading} className="bench-scale" aria-label="Scale" aria-live="polite">
+    // Announcing every frame of a run would drown a screen reader; it hears where the run ends.
+    <output className="bench-scale" aria-label="Scale" aria-live={running ? "off" : "polite"}>
       {reading} g
     </output>
   );
 }
 
+/**
+ * How far the reaction has got `progress` of the way through the run. A dissolving lump is gone
+ * when its animation ends; fizzing carries on until the run does. Either starts once the lump
+ * has reached the apparatus.
+ */
+function reactedBy(substance: SubstanceId, test: TestId, progress: number): number {
+  const endMs = observe(substance, test).visual === "dissolving" ? TRAVEL_MS + DISSOLVE_MS : RUN_MS;
+  return (progress * RUN_MS - TRAVEL_MS) / (endMs - TRAVEL_MS);
+}
+
 /** The lump travels for this long before its outcome starts to play. */
 const TRAVEL_MS = 800;
+
+/** How long a lump takes to dissolve away; `lump-dissolve` in test-lab.scss runs for this long. */
+const DISSOLVE_MS = 1700;
 
 /** A bath melt waits for the step it happens at, so the lump runs as that temperature lights. */
 function meltDelay(

@@ -175,7 +175,8 @@ $counter-button-inset: 6px;
 // sits there, which is itself a result worth seeing.
 .bench-lump.staged .bench-blob {
   &.visual-dissolving {
-    animation: lump-dissolve 1700ms 800ms ease-in forwards;
+    // Linear, so the size falls steadily as the scale's dissolving model has it.
+    animation: lump-dissolve 1700ms 800ms linear forwards;
   }
 
   &.visual-melting {
@@ -242,19 +243,6 @@ $counter-button-inset: 6px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  animation: scale-flash 900ms ease-out;
-}
-
-@keyframes scale-flash {
-  from {
-    background: #4f7a2c;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bench-scale {
-    animation: none;
-  }
 }
 
 // Laid over the wall, below the timer, rather than taking a line of its own: the bench keeps
