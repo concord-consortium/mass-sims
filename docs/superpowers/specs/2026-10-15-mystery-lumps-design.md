@@ -47,7 +47,9 @@ turn as the run goes. Palm oil melts by 55, paraffin by 65. Salt and shell rock 
 
 ### Mass
 
-Each destructive test records the lump's mass before and after, to 0.1 g. Lumps are roughly
+Each destructive test records the lump's mass before and after, to 0.1 g. A digital scale on
+the bench's counter reads the mass of the lump on the bench; it holds the before reading while
+the test runs and changes to the after reading when the run ends, as the Data column does. Lumps are roughly
 5–7 × 3 × 2 cm and deliberately differ in size, so the starting mass doesn't rank densities
 and split a pair for free. Only a change in mass counts as evidence.
 

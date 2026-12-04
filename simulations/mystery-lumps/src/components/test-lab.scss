@@ -2,7 +2,7 @@
 
 // How deep the worktop is. Everything that stands on the counter is anchored to this, so the
 // equipment and the lump share one floor rather than each guessing at it. Deep enough to hold
-// a full-height button, since Look and feel and Run both sit on it.
+// a full-height button, since Look and feel, the scale and Run all sit on it.
 $counter-height: 56px;
 $counter-button-inset: 6px;
 
@@ -215,22 +215,45 @@ $counter-button-inset: 6px;
   font-weight: 700;
 }
 
-// On the counter below where the lump rests, left-aligned with it. It stays put when the lump
-// travels to the apparatus: examining is not one of the tests.
-.examine-button {
+// Look and feel, the scale and Run (or Reset Test) along the counter. Look and feel starts
+// below where the lump rests and stays put when the lump travels: examining is not a test.
+.bench-counter {
   position: absolute;
   left: 14px;
-  bottom: $counter-button-inset;
-  z-index: 3;
-  white-space: nowrap;
-}
-
-// Run, and Reset Test in its place once the lump's test has run.
-.bench-action {
-  position: absolute;
   right: 8px;
   bottom: $counter-button-inset;
   z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bench-scale {
+  min-width: 64px;
+  padding: 3px 8px;
+  border: 2px solid #4b4b4b;
+  border-radius: 4px;
+  background: #1f2a1f;
+  color: #9dff8a;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  animation: scale-flash 900ms ease-out;
+}
+
+@keyframes scale-flash {
+  from {
+    background: #4f7a2c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bench-scale {
+    animation: none;
+  }
 }
 
 // Laid over the wall, below the timer, rather than taking a line of its own: the bench keeps

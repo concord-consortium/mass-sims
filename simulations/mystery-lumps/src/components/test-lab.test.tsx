@@ -168,4 +168,25 @@ describe("TestLab", () => {
     const { queryByRole } = render(<TestLab {...base} trial={trial} selectedLump="W" />);
     expect(queryByRole("button", { name: /reset trial/i })).toBeNull();
   });
+
+  it("weighs the lump on the bench, holding the reading until its test has finished", () => {
+    const scale = () => getByRole("status", { name: "Scale" });
+    const { getByRole, rerender } = render(<TestLab {...base} selectedLump={null} />);
+    expect(scale()).toHaveTextContent("— g");
+
+    // Z is the shell rock, which loses a little to the gas it gives off in vinegar.
+    rerender(<TestLab {...base} selectedLump="Z" />);
+    expect(scale()).toHaveTextContent("97.2 g");
+    const trial = applyTest(makeEmptyTrial(), "Z", "vinegar");
+    rerender(<TestLab {...base} trial={trial} selectedLump="Z" running={true} />);
+    expect(scale()).toHaveTextContent("97.2 g");
+    rerender(<TestLab {...base} trial={trial} selectedLump="Z" />);
+    expect(scale()).toHaveTextContent("96.8 g");
+  });
+
+  it("reads zero once the lump has dissolved away", () => {
+    const trial = applyTest(makeEmptyTrial(), "X", "water");
+    const { getByRole } = render(<TestLab {...base} trial={trial} selectedLump="X" />);
+    expect(getByRole("status", { name: "Scale" })).toHaveTextContent("0.0 g");
+  });
 });

@@ -1,7 +1,7 @@
 import { Button } from "@concord-consortium/mass-sims-shared";
 import clsx from "clsx";
-import { BATH_STEPS, bathMeltStep, lastSeen } from "../model/observe";
-import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId } from "../model/substances";
+import { BATH_STEPS, bathMeltStep, lastSeen, massAfter } from "../model/observe";
+import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId, startingMass } from "../model/substances";
 import type { TestId } from "../model/tests";
 import type { Trial } from "../model/trial";
 import { TestPicker } from "./test-picker";
@@ -56,6 +56,13 @@ export function TestLab({
   const spent = record?.result != null;
 
   const timerKey = `${timerEpoch}:${test}`;
+  // Like the Data column, the scale holds the before reading until the run has finished.
+  const mass =
+    selectedLump === null || substance === null
+      ? null
+      : record?.result && !running
+        ? massAfter(substance, record.result.test, startingMass(selectedLump))
+        : startingMass(selectedLump);
 
   return (
     <div className="test-lab">
@@ -80,15 +87,6 @@ export function TestLab({
                   aria-hidden="true"
                 />
               </div>
-              <Button
-                className="examine-button"
-                onPress={onExamine}
-                // Examining mid-run would describe the result before the test had finished.
-                isDisabled={running}
-                action="lump_examined"
-              >
-                <span aria-hidden="true">🔍</span> Look and feel
-              </Button>
             </>
           )}
           <TestTimer
@@ -97,19 +95,36 @@ export function TestLab({
             test={test}
             running={running}
           />
-          {spent ? (
-            <Button className="bench-action" onPress={onResetTest} isDisabled={running}>
-              Reset Test
-            </Button>
-          ) : (
-            <Button
-              className="bench-action run-button"
-              onPress={onRun}
-              isDisabled={selectedLump === null || running}
-            >
-              Run test
-            </Button>
-          )}
+          {/* One row along the counter, so the scale keeps to the gap between the buttons
+              however wide the bench is. */}
+          <div className="bench-counter">
+            {selectedLump === null ? (
+              <span />
+            ) : (
+              <Button
+                onPress={onExamine}
+                // Examining mid-run would describe the result before the test had finished.
+                isDisabled={running}
+                action="lump_examined"
+              >
+                <span aria-hidden="true">🔍</span> Look and feel
+              </Button>
+            )}
+            <Scale mass={mass} />
+            {spent ? (
+              <Button onPress={onResetTest} isDisabled={running}>
+                Reset Test
+              </Button>
+            ) : (
+              <Button
+                className="run-button"
+                onPress={onRun}
+                isDisabled={selectedLump === null || running}
+              >
+                Run test
+              </Button>
+            )}
+          </div>
           {message ? <p className="bench-message">{message}</p> : null}
         </div>
         <TestPicker test={test} running={running} onTestChange={onTestChange} />
@@ -144,6 +159,19 @@ function BathDial({ running }: { running: boolean }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/**
+ * A digital scale built into the counter, reading the lump on the bench. Keyed on the reading,
+ * so a change remounts it and replays the flash that draws the eye to the new number.
+ */
+function Scale({ mass }: { mass: number | null }) {
+  const reading = mass === null ? "—" : mass.toFixed(1);
+  return (
+    <output key={reading} className="bench-scale" aria-label="Scale" aria-live="polite">
+      {reading} g
+    </output>
   );
 }
 
