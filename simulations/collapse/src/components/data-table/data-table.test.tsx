@@ -90,7 +90,7 @@ describe("DataTable — empty", () => {
     for (const name of [
       "Years before collapse (yr)",
       "Erosion rate (mm/1,000 yr)",
-      "Rock above cave (mm)",
+      "Weathered rock (mm)",
     ]) {
       expect(view.getByRole("button", { name })).toBeInTheDocument();
     }
@@ -121,11 +121,11 @@ describe("DataTable — rows", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveAttribute(
       "aria-label",
-      `Sample at 200,000 years before collapse, erosion rate ${Math.round(a.rate)} mm per 1,000 years, rock above cave 12,000 mm`,
+      `Sample at 200,000 years before collapse, erosion rate ${Math.round(a.rate)} mm per 1,000 years, weathered rock 12,000 mm`,
     );
     expect(rows[1]).toHaveAttribute(
       "aria-label",
-      `Sample at 100,000 years before collapse, erosion rate ${Math.round(b.rate)} mm per 1,000 years, rock above cave 9,500 mm`,
+      `Sample at 100,000 years before collapse, erosion rate ${Math.round(b.rate)} mm per 1,000 years, weathered rock 9,500 mm`,
     );
     expect(rows[0]).not.toHaveAttribute("aria-current");
     expect(rows[1]).toHaveAttribute("aria-current", "true");
@@ -155,7 +155,20 @@ describe("DataTable — rows", () => {
     sample(store, 0);
     const [row] = bodyRows(view);
     expect(row.cells[3].innerHTML).toBe("0");
-    expect(row.getAttribute("aria-label")).toMatch(/rock above cave 0 mm, collapsed$/);
+    expect(row.getAttribute("aria-label")).toMatch(/weathered rock 0 mm, collapsed$/);
+  });
+
+  it("shows granite-dry's rate to 2 decimals, in the cell, the label, and the average", () => {
+    const { store, view } = setup();
+    act(() => store.ui.selectTrial("C"));
+    sample(store, 0);
+    const [row] = bodyRows(view);
+    expect(row.cells[2].innerHTML).toMatch(/^0\.0\d$/);
+    expect(row.getAttribute("aria-label")).toMatch(
+      /erosion rate 0\.0\d mm per 1,000 years, weathered rock 12,010 mm$/,
+    );
+    const foot = view.container.querySelector("tfoot .collapse-foot") as HTMLElement;
+    expect(foot.querySelectorAll("td")[1]).toHaveTextContent(/^0\.0\d$/);
   });
 
   it("draws the hidden stand-in in the picture cell", () => {
@@ -202,7 +215,7 @@ describe("DataTable — sorting", () => {
       "aria-sort",
       "ascending",
     );
-    expect(view.getByRole("columnheader", { name: /Rock above cave/ })).toHaveAttribute(
+    expect(view.getByRole("columnheader", { name: /Weathered rock/ })).toHaveAttribute(
       "aria-sort",
       "none",
     );
@@ -213,7 +226,7 @@ describe("DataTable — sorting", () => {
     for (const years of [100000, 0]) sample(store, years);
     const foot = () => view.container.querySelector("tfoot")?.textContent;
     const before = foot();
-    fireEvent.click(view.getByRole("button", { name: "Rock above cave (mm)" }));
+    fireEvent.click(view.getByRole("button", { name: "Weathered rock (mm)" }));
     expect(foot()).toBe(before);
   });
 });
@@ -474,7 +487,7 @@ describe("DataTable — keyboard", () => {
     const { view } = setup();
     const years = view.getByRole("button", { name: "Years before collapse (yr)" });
     const rate = view.getByRole("button", { name: "Erosion rate (mm/1,000 yr)" });
-    const roof = view.getByRole("button", { name: "Rock above cave (mm)" });
+    const roof = view.getByRole("button", { name: "Weathered rock (mm)" });
     act(() => years.focus());
     fireEvent.keyDown(years, { key: "ArrowRight" });
     expect(document.activeElement).toBe(rate);
@@ -489,7 +502,7 @@ describe("DataTable — keyboard", () => {
   it("ArrowDown on a heading enters the rows at the top, not at the selected row", () => {
     const { rows, view } = threeRows();
     expect(rows[2]).toHaveAttribute("aria-current", "true");
-    const roof = view.getByRole("button", { name: "Rock above cave (mm)" });
+    const roof = view.getByRole("button", { name: "Weathered rock (mm)" });
     act(() => roof.focus());
     fireEvent.keyDown(roof, { key: "ArrowDown" });
     expect(document.activeElement).toBe(rows[0]);

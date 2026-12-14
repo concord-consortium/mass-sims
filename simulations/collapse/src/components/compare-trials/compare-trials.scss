@@ -22,18 +22,22 @@ $pic-w: 31.72px;
 $pic-h: 31px;
 $pic-col: 36px;
 // The widest value each column can hold, measured in Roboto Condensed 16px at the rows' tracking:
-// "200,000" and "35". Rock is sized by its heading instead: "Rock" and its chevron are wider than
-// its widest value, "8,800", and a narrower column would put the label's left edge over the Rate
-// heading, where a click sorts by Rate.
+// "200,000" and "0.06" (granite dry's rate, 0.05 ± 15%). Rock is sized by its heading instead:
+// "Rock" and its chevron are wider than its widest value, "12,400", and a narrower column would put
+// the label's left edge over the Rate heading, where a click sorts by Rate.
 $val-years: 52.78px;
-$val-rate: 16.44px;
+$val-rate: 29.2px;
 $val-rock: 47.2px;
 // A column's table width at the narrowest (767) and widest (1044) target widths.
 $table-narrow: 184.25px;
 $table-wide: 253.5px;
-// The narrowest table: the one at 767 with a 17px scrollbar. Every value and heading fits it.
-// Below it the grid scrolls sideways: four trials side by side is the point of the view. A column
-// also keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`), in case it scrolls.
+// The narrowest table: the one at 767 with a 17px scrollbar. Below it the grid scrolls sideways:
+// four trials side by side is the point of the view. A column also keeps room for a scrollbar,
+// `--scrollbar` wide (see `CompareTrials`), in case it scrolls.
+// Since granite dry's rate became "0.06" (MAS-70), it is about 5px too narrow: with a 15–17px
+// scrollbar, "200,000" and "0.06" touch. Raising this to fit (~174–177) makes the grid scroll
+// sideways at 767 with always-shown scrollbars, so it is kept, and the room is left to find
+// elsewhere in the table. With overlay scrollbars the table is 184.25 and the values fit.
 $table-min: 167px;
 $sticky-z: 2;
 
@@ -282,29 +286,23 @@ $sticky-z: 2;
     width: col-width($val-rock);
   }
 
-  th {
+  // Sticky as one row, with one fill, rather than cell by cell: a heading that reaches past its
+  // column (Rate both ways at narrow widths, Rock left, Years over the thumbnail) is then never
+  // covered by a neighbor's fill.
+  thead {
     background: theme.$surface;
+    position: sticky;
+    top: 0;
+    z-index: $sticky-z;
+  }
+
+  th {
     box-shadow: inset 0 -1.5px 0 theme.$border;
     color: theme.$heading;
     font-weight: 500;
     letter-spacing: 0.16px;
     line-height: 18px;
     padding: 0;
-    position: sticky;
-    top: 0;
-    z-index: $sticky-z;
-
-    // Each sticky cell paints as its own layer, so a heading that reaches past its column must be
-    // above the neighbor it reaches into, or that neighbor's opaque fill covers it. Rate reaches
-    // both ways at narrow widths, so it goes on top; Years reaches over the thumbnail column.
-    &:nth-child(2),
-    &:nth-child(4) {
-      z-index: $sticky-z + 1;
-    }
-
-    &:nth-child(3) {
-      z-index: $sticky-z + 2;
-    }
   }
 
   .collapse-th-sort {

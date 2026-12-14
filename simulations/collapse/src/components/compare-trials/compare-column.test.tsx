@@ -75,7 +75,7 @@ describe("CompareTrials columns — empty", () => {
     for (const [name, word] of [
       ["Years before collapse (yr)", "Years"],
       ["Erosion rate (mm/1,000 yr)", "Rate"],
-      ["Rock above cave (mm)", "Rock"],
+      ["Weathered rock (mm)", "Rock"],
     ]) {
       const buttons = view.getAllByRole("button", { name });
       expect(buttons).toHaveLength(4);
@@ -97,9 +97,9 @@ describe("CompareTrials columns — with samples", () => {
     expect(view.container.querySelector(".collapse-prompt-pill")).toBeNull();
     expect(rows(view, "A").map((r) => r.getAttribute("aria-label"))).toEqual([
       "Trial A, 50,000 years before collapse, erosion rate 25 mm per 1,000 years, " +
-        "rock above cave 8,250 mm",
+        "weathered rock 8,250 mm",
       "Trial A, 200,000 years before collapse, erosion rate 25 mm per 1,000 years, " +
-        "rock above cave 12,000 mm",
+        "weathered rock 12,000 mm",
     ]);
     const averages = table(view, "A").querySelector("tfoot tr") as HTMLTableRowElement;
     expect(averages.cells).toHaveLength(3);
@@ -118,7 +118,7 @@ describe("CompareTrials columns — with samples", () => {
     const { view } = setup(seed);
     const [row] = rows(view, "B");
     expect(row.getAttribute("aria-label")).toMatch(
-      /^Trial B, 0 years .*, rock above cave 0 mm, collapsed$/,
+      /^Trial B, 0 years .*, weathered rock 0 mm, collapsed$/,
     );
     expect(row.querySelectorAll("td")[3].innerHTML).toBe("0");
   });

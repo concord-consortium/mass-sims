@@ -54,7 +54,7 @@ describe("useSampleActions.takeSample", () => {
     });
     expect(announce).toHaveBeenCalledWith(
       "Sampled 200,000 years before collapse. Erosion rate 55 millimeters per 1,000 years, " +
-        "rock above the cave 12,000 millimeters. Trial B now has 1 sample.",
+        "weathered rock 12,000 millimeters. Trial B now has 1 sample.",
     );
   });
 
@@ -74,7 +74,7 @@ describe("useSampleActions.takeSample", () => {
     expect(payload.id).toBe(2);
     expect(announce).toHaveBeenLastCalledWith(
       "Sampled 0 years before collapse. Erosion rate 63 millimeters per 1,000 years, " +
-        "rock above the cave 0 millimeters. Trial B now has 2 samples.",
+        "weathered rock 0 millimeters. Trial B now has 2 samples.",
     );
   });
 });
@@ -222,6 +222,6 @@ describe("useSampleActions.cycleSort", () => {
     act(() => result.current.cycleSort("years"));
     expect(announce).toHaveBeenLastCalledWith("Sorted by Years before collapse, lowest first.");
     act(() => result.current.cycleSort("roof"));
-    expect(announce).toHaveBeenLastCalledWith("Sorted by Rock above cave, lowest first.");
+    expect(announce).toHaveBeenLastCalledWith("Sorted by Weathered rock, lowest first.");
   });
 });

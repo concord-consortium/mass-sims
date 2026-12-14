@@ -1,14 +1,14 @@
 import type { KeyboardEvent, MouseEvent } from "react";
 import CloseIcon from "../../assets/close-icon.svg?react";
-import { type Conditions, formatWhole, isCollapsed } from "../../model/erosion";
+import { type Conditions, formatRate, formatWhole, isCollapsed } from "../../model/erosion";
 import type { Sample } from "../../model/types";
 import { Thumbnail } from "./thumbnail";
 
 /** `lead` comes before the years: "Sample at" here, the trial in the Compare Trials view. */
 export function sampleRowLabel({ years, rate, roof }: Sample, lead = "Sample at"): string {
   return (
-    `${lead} ${formatWhole(years)} years before collapse, erosion rate ${formatWhole(rate)} mm ` +
-    `per 1,000 years, rock above cave ${formatWhole(roof)} mm${isCollapsed(roof) ? ", collapsed" : ""}`
+    `${lead} ${formatWhole(years)} years before collapse, erosion rate ${formatRate(rate)} mm ` +
+    `per 1,000 years, weathered rock ${formatWhole(roof)} mm${isCollapsed(roof) ? ", collapsed" : ""}`
   );
 }
 
@@ -66,7 +66,7 @@ export function SampleRow({
         <Thumbnail conditions={conditions} years={sample.years} />
       </td>
       <td>{formatWhole(sample.years)}</td>
-      <td>{formatWhole(sample.rate)}</td>
+      <td>{formatRate(sample.rate)}</td>
       <td>{formatWhole(sample.roof)}</td>
       <td className="collapse-cell-del">
         <button

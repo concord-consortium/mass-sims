@@ -1,4 +1,4 @@
-import { formatWhole } from "../../model/erosion";
+import { formatRate, formatWhole } from "../../model/erosion";
 
 /**
  * The average row: a plain mean over every row in the trial, so sorting cannot change it. "Average:"
@@ -30,7 +30,7 @@ export function TableFoot({
             <th scope="row">Average:</th>
           </>
         )}
-        <td>{formatWhole(averageRate)}</td>
+        <td>{formatRate(averageRate)}</td>
         <td>{formatWhole(averageRoof)}</td>
         {trailingCell && <td />}
       </tr>
