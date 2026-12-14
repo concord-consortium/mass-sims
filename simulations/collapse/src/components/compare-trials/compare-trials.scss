@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "@concord-consortium/mass-sims-shared/styles/tokens" as tokens;
 @use "../../theme" as theme;
 @use "../trials-panel/condition-attr";
@@ -44,7 +45,7 @@ $sticky-z: 2;
 // A length that is `$narrow` at a table `$from` wide and `$wide` at the widest, on a straight line
 // between. `cqi` is the table's width (see `.collapse-compare-sizer`).
 @function by-width($narrow, $wide, $from: $table-narrow) {
-  $slope: ($wide - $narrow) / ($table-wide - $from);
+  $slope: math.div($wide - $narrow, $table-wide - $from);
   @return calc(#{$slope * 100}cqi + #{$narrow - $slope * $from});
 }
 
@@ -53,8 +54,8 @@ $sticky-z: 2;
 // every value fits. Both layouts fill the table, so every width between them does too.
 @function col-width($val) {
   @return by-width(
-    $val + ($table-min - $pic-col - $val-years - $val-rate - $val-rock) / 3,
-    ($table-wide - $pic-col) / 3,
+    $val + math.div($table-min - $pic-col - $val-years - $val-rate - $val-rock, 3),
+    math.div($table-wide - $pic-col, 3),
     $table-min
   );
 }
