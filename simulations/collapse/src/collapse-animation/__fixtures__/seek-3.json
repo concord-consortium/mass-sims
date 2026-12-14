@@ -1,0 +1,587 @@
+{
+  "t": 3,
+  "elementCount": 16473,
+  "order": [[0, 14698], [14702, 802], [14698, 4], [15504, 969]],
+  "changes": [
+    [
+      3693,
+      "g",
+      {
+        "transform": "translate(3.18,1.96) rotate(-1.29,81.29,119.86) translate(81.29,119.86) scale(0.6) translate(-81.29,-119.86)"
+      }
+    ],
+    [
+      3699,
+      "g",
+      {
+        "transform": "translate(3.09,0.99) rotate(-2.07,81.11,121.52) translate(81.11,121.52) scale(0.6) translate(-81.11,-121.52)"
+      }
+    ],
+    [
+      3831,
+      "g",
+      {
+        "transform": "translate(1.32,1.83) rotate(-0.03,83.05,119.56) translate(83.05,119.56) scale(0.6) translate(-83.05,-119.56)"
+      }
+    ],
+    [
+      3837,
+      "g",
+      {
+        "transform": "translate(1.65,2.36) rotate(1.58,82.76,121.23) translate(82.76,121.23) scale(0.6) translate(-82.76,-121.23)"
+      }
+    ],
+    [
+      3843,
+      "g",
+      {
+        "transform": "translate(1.35,1.89) rotate(1.39,83.32,122.69) translate(83.32,122.69) scale(0.6) translate(-83.32,-122.69)"
+      }
+    ],
+    [
+      3975,
+      "g",
+      {
+        "transform": "translate(-0.14,1.67) rotate(3.35,84.77,118.05) translate(84.77,118.05) scale(0.6) translate(-84.77,-118.05)"
+      }
+    ],
+    [
+      3981,
+      "g",
+      {
+        "transform": "translate(-0.46,1.09) rotate(6.4,84.94,119.81) translate(84.94,119.81) scale(0.6) translate(-84.94,-119.81)"
+      }
+    ],
+    [
+      3987,
+      "g",
+      {
+        "transform": "translate(0.04,0.58) rotate(5.54,84.42,120.98) translate(84.42,120.98) scale(0.6) translate(-84.42,-120.98)"
+      }
+    ],
+    [
+      3993,
+      "g",
+      {
+        "transform": "translate(0.57,2.54) rotate(8.44,84.49,122.92) translate(84.49,122.92) scale(0.6) translate(-84.49,-122.92)"
+      }
+    ],
+    [
+      4155,
+      "g",
+      {
+        "transform": "translate(-0.68,1.01) rotate(0.46,86.02,116.27) translate(86.02,116.27) scale(0.6) translate(-86.02,-116.27)"
+      }
+    ],
+    [
+      4161,
+      "g",
+      {
+        "transform": "translate(-0.44,1.67) rotate(-10.8,86.48,118.3) translate(86.48,118.3) scale(0.6) translate(-86.48,-118.3)"
+      }
+    ],
+    [
+      4167,
+      "g",
+      {
+        "transform": "translate(-0.14,1.22) rotate(-1.38,86.44,119.61) translate(86.44,119.61) scale(0.6) translate(-86.44,-119.61)"
+      }
+    ],
+    [
+      4173,
+      "g",
+      {
+        "transform": "translate(-0.45,1.75) rotate(-4.09,86.22,121.15) translate(86.22,121.15) scale(0.6) translate(-86.22,-121.15)"
+      }
+    ],
+    [
+      4179,
+      "g",
+      {
+        "transform": "translate(-0.28,1) rotate(3.19,86.75,123.47) translate(86.75,123.47) scale(0.6) translate(-86.75,-123.47)"
+      }
+    ],
+    [
+      4335,
+      "g",
+      {
+        "transform": "translate(0.05,1.43) rotate(-8.06,88.08,116.03) translate(88.08,116.03) scale(0.6) translate(-88.08,-116.03)"
+      }
+    ],
+    [
+      4341,
+      "g",
+      {
+        "transform": "translate(-0.75,1.8) rotate(-8.63,87.78,117.91) translate(87.78,117.91) scale(0.6) translate(-87.78,-117.91)"
+      }
+    ],
+    [
+      4347,
+      "g",
+      {
+        "transform": "translate(-0.26,1.02) rotate(-2.86,88.07,120.02) translate(88.07,120.02) scale(0.6) translate(-88.07,-120.02)"
+      }
+    ],
+    [
+      4353,
+      "g",
+      {
+        "transform": "translate(-0.42,0.79) rotate(2.85,88.33,121.82) translate(88.33,121.82) scale(0.6) translate(-88.33,-121.82)"
+      }
+    ],
+    [
+      4359,
+      "g",
+      {
+        "transform": "translate(-0.15,1.44) rotate(2.54,88.15,123.24) translate(88.15,123.24) scale(0.6) translate(-88.15,-123.24)"
+      }
+    ],
+    [
+      4503,
+      "g",
+      {
+        "transform": "translate(0.09,1.21) rotate(4.17,89.44,116.09) translate(89.44,116.09) scale(0.6) translate(-89.44,-116.09)"
+      }
+    ],
+    [
+      4509,
+      "g",
+      {
+        "transform": "translate(-0.13,2.05) rotate(0.93,89.47,118.27) translate(89.47,118.27) scale(0.6) translate(-89.47,-118.27)"
+      }
+    ],
+    [
+      4515,
+      "g",
+      {
+        "transform": "translate(-0.41,0.73) rotate(-6.26,89.96,119.98) translate(89.96,119.98) scale(0.6) translate(-89.96,-119.98)"
+      }
+    ],
+    [
+      4521,
+      "g",
+      {
+        "transform": "translate(-0.96,1.46) rotate(1.02,89.61,121.05) translate(89.61,121.05) scale(0.6) translate(-89.61,-121.05)"
+      }
+    ],
+    [
+      4527,
+      "g",
+      {
+        "transform": "translate(-1.08,1.45) rotate(6.12,89.53,123.43) translate(89.53,123.43) scale(0.6) translate(-89.53,-123.43)"
+      }
+    ],
+    [
+      4533,
+      "g",
+      {
+        "transform": "translate(-1.06,1.49) rotate(2.6,89.76,124.45) translate(89.76,124.45) scale(0.6) translate(-89.76,-124.45)"
+      }
+    ],
+    [
+      4653,
+      "g",
+      {
+        "transform": "translate(-0.09,1.67) rotate(1.58,91.29,116.66) translate(91.29,116.66) scale(0.6) translate(-91.29,-116.66)"
+      }
+    ],
+    [
+      4659,
+      "g",
+      {
+        "transform": "translate(0.08,0.65) rotate(1.62,91.73,118.31) translate(91.73,118.31) scale(0.6) translate(-91.73,-118.31)"
+      }
+    ],
+    [
+      4665,
+      "g",
+      {
+        "transform": "translate(-0.64,0.92) rotate(4.33,91.09,119.28) translate(91.09,119.28) scale(0.6) translate(-91.09,-119.28)"
+      }
+    ],
+    [
+      4671,
+      "g",
+      {
+        "transform": "translate(-0.14,0.93) rotate(4.71,91.73,121.71) translate(91.73,121.71) scale(0.6) translate(-91.73,-121.71)"
+      }
+    ],
+    [
+      4677,
+      "g",
+      {
+        "transform": "translate(-0.09,1.85) rotate(-10.65,91.23,123.01) translate(91.23,123.01) scale(0.6) translate(-91.23,-123.01)"
+      }
+    ],
+    [
+      4797,
+      "g",
+      {
+        "transform": "translate(-0.71,2.99) rotate(-2.46,93.06,116.61) translate(93.06,116.61) scale(0.6) translate(-93.06,-116.61)"
+      }
+    ],
+    [
+      4803,
+      "g",
+      {
+        "transform": "translate(-0.39,0.64) rotate(5.17,92.79,118.25) translate(92.79,118.25) scale(0.6) translate(-92.79,-118.25)"
+      }
+    ],
+    [
+      4809,
+      "g",
+      {
+        "transform": "translate(-0.68,2.24) rotate(5.22,93.28,119.81) translate(93.28,119.81) scale(0.6) translate(-93.28,-119.81)"
+      }
+    ],
+    [
+      4815,
+      "g",
+      {
+        "transform": "translate(-0.28,3.01) rotate(9.37,92.81,121.04) translate(92.81,121.04) scale(0.6) translate(-92.81,-121.04)"
+      }
+    ],
+    [
+      4935,
+      "g",
+      {
+        "transform": "translate(-0.87,5.06) rotate(4.52,94.94,116.47) translate(94.94,116.47) scale(0.6) translate(-94.94,-116.47)"
+      }
+    ],
+    [
+      4941,
+      "g",
+      {
+        "transform": "translate(-0.31,3.71) rotate(-11.61,94.83,118.41) translate(94.83,118.41) scale(0.6) translate(-94.83,-118.41)"
+      }
+    ],
+    [
+      4947,
+      "g",
+      {
+        "transform": "translate(-0.73,4.93) rotate(-4.98,95,119.49) translate(95,119.49) scale(0.6) translate(-95,-119.49)"
+      }
+    ],
+    [
+      4953,
+      "g",
+      {
+        "transform": "translate(-0.29,7.08) rotate(-6.84,94.51,121.46) translate(94.51,121.46) scale(0.6) translate(-94.51,-121.46)"
+      }
+    ],
+    [
+      5073,
+      "g",
+      {
+        "transform": "translate(-1.84,7.78) rotate(-25.22,96.73,116.19) translate(96.73,116.19) scale(0.6) translate(-96.73,-116.19)"
+      }
+    ],
+    [
+      5079,
+      "g",
+      {
+        "transform": "translate(-1.22,5.33) rotate(-5.04,96.83,118.42) translate(96.83,118.42) scale(0.6) translate(-96.83,-118.42)"
+      }
+    ],
+    [
+      5085,
+      "g",
+      {
+        "transform": "translate(-1.74,7.02) rotate(-3.17,96.94,120.12) translate(96.94,120.12) scale(0.6) translate(-96.94,-120.12)"
+      }
+    ],
+    [
+      5205,
+      "g",
+      {
+        "transform": "translate(-1.82,7.12) rotate(5.13,98.68,116.14) translate(98.68,116.14) scale(0.6) translate(-98.68,-116.14)"
+      }
+    ],
+    [
+      5211,
+      "g",
+      {
+        "transform": "translate(-1.95,7.69) rotate(-9.11,97.91,118.28) translate(97.91,118.28) scale(0.6) translate(-97.91,-118.28)"
+      }
+    ],
+    [
+      5331,
+      "g",
+      {
+        "transform": "translate(-0.88,5.16) rotate(18.38,99.62,116.24) translate(99.62,116.24) scale(0.6) translate(-99.62,-116.24)"
+      }
+    ],
+    [
+      6069,
+      "g",
+      {
+        "transform": "translate(1.06,99.53) rotate(19.99,112.17,106.41) translate(112.17,106.41) scale(0.6) translate(-112.17,-106.41)"
+      }
+    ],
+    [
+      6075,
+      "g",
+      {
+        "transform": "translate(-7.55,104.4) rotate(-7.46,111.88,108.07) translate(111.88,108.07) scale(0.6) translate(-111.88,-108.07)"
+      }
+    ],
+    [
+      6081,
+      "g",
+      {
+        "transform": "translate(0.6,97.45) rotate(32.3,111.6,109.46) translate(111.6,109.46) scale(0.6) translate(-111.6,-109.46)"
+      }
+    ],
+    [
+      6087,
+      "g",
+      {
+        "transform": "translate(2.91,93.43) rotate(81.12,111.75,111.3) translate(111.75,111.3) scale(0.6) translate(-111.75,-111.3)"
+      }
+    ],
+    [
+      6171,
+      "g",
+      {
+        "transform": "translate(-7.51,104.84) rotate(29.86,113.5,106.37) translate(113.5,106.37) scale(0.6) translate(-113.5,-106.37)"
+      }
+    ],
+    [
+      6177,
+      "g",
+      {
+        "transform": "translate(-4.42,100.74) rotate(96.47,113.96,107.9) translate(113.96,107.9) scale(0.6) translate(-113.96,-107.9)"
+      }
+    ],
+    [
+      6183,
+      "g",
+      {
+        "transform": "translate(2.2,93.72) rotate(86.55,113.55,109.86) translate(113.55,109.86) scale(0.6) translate(-113.55,-109.86)"
+      }
+    ],
+    [
+      6189,
+      "g",
+      {
+        "transform": "translate(-3.86,97.34) rotate(-55.78,113.19,111.55) translate(113.19,111.55) scale(0.6) translate(-113.19,-111.55)"
+      }
+    ],
+    [
+      6273,
+      "g",
+      {
+        "transform": "translate(-6.96,103.67) rotate(43.85,114.93,106.24) translate(114.93,106.24) scale(0.6) translate(-114.93,-106.24)"
+      }
+    ],
+    [
+      6279,
+      "g",
+      {
+        "transform": "translate(-5.51,100.9) rotate(-60.44,115.19,107.68) translate(115.19,107.68) scale(0.6) translate(-115.19,-107.68)"
+      }
+    ],
+    [
+      6285,
+      "g",
+      {
+        "transform": "translate(3.86,91.09) rotate(14.15,115.3,109.38) translate(115.3,109.38) scale(0.6) translate(-115.3,-109.38)"
+      }
+    ],
+    [
+      6369,
+      "g",
+      {
+        "transform": "translate(-0.51,96.73) rotate(82.64,117.16,105.99) translate(117.16,105.99) scale(0.6) translate(-117.16,-105.99)"
+      }
+    ],
+    [
+      6453,
+      "g",
+      {
+        "transform": "translate(-1.14,96.52) rotate(-33.19,118.56,105.76) translate(118.56,105.76) scale(0.6) translate(-118.56,-105.76)"
+      }
+    ],
+    [
+      14477,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(3.12,89.2) rotate(116.07,120.08,108.47)"
+      }
+    ],
+    [
+      14478,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(-1.89,94.55) rotate(142.26,120.15,107.69)"
+      }
+    ],
+    [
+      14479,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(1.43,95.33) rotate(-77.55,111.47,111.98)"
+      }
+    ],
+    [
+      14480,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(3.38,98.78) rotate(60.34,110.82,106.68)"
+      }
+    ],
+    [
+      14481,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(6.8,93.46) rotate(-2.61,111.4,109.07)"
+      }
+    ],
+    [
+      14547,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(0.04,1.35) rotate(-17.08,102.52,116.77)"
+      }
+    ],
+    [
+      14548,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(0.28,1.04) rotate(6.98,93.29,115.73)"
+      }
+    ],
+    [
+      14549,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(0.01,0.26) rotate(5.18,96.22,123.57)"
+      }
+    ],
+    [
+      14550,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(-0.15,3.81) rotate(-19.49,95.5,123.64)"
+      }
+    ],
+    [
+      14551,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(0.47,3.91) rotate(-6.28,94.63,123.39)"
+      }
+    ],
+    [
+      14567,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(0.59,0.81) rotate(4.67,86.86,123.93)"
+      }
+    ],
+    [
+      14628,
+      "g",
+      {
+        "transform": "translate(-8.9,97.9) rotate(-102.06,115.48,109.9)"
+      }
+    ],
+    [
+      14629,
+      "polygon",
+      {
+        "stroke": "#5A5146",
+        "stroke-width": "0.55"
+      }
+    ],
+    [
+      14684,
+      "g",
+      {
+        "transform": "translate(0.48,6.77) rotate(1.45,97.77,118.96)"
+      }
+    ],
+    [
+      14685,
+      "polygon",
+      {
+        "stroke": "#5A5146",
+        "stroke-width": "0.44"
+      }
+    ],
+    [
+      14698,
+      "g",
+      {
+        "transform": "translate(0.31,1.52) rotate(2.85,90.06,119.79)"
+      }
+    ],
+    [
+      14699,
+      "polygon",
+      {
+        "stroke": "#5A5146",
+        "stroke-width": "0.54"
+      }
+    ],
+    [
+      15619,
+      "circle",
+      {
+        "opacity": "0.02",
+        "transform": "translate(114.39,182.64) scale(1.73)"
+      }
+    ],
+    [
+      15622,
+      "circle",
+      {
+        "opacity": "0.05",
+        "transform": "translate(109.02,179.25) scale(2.77)"
+      }
+    ],
+    [
+      15628,
+      "circle",
+      {
+        "opacity": "0.02",
+        "transform": "translate(114.35,193.99) scale(2.5)"
+      }
+    ],
+    [
+      15629,
+      "circle",
+      {
+        "opacity": "0.07",
+        "transform": "translate(105.56,188.98) scale(2.68)"
+      }
+    ],
+    [
+      15630,
+      "circle",
+      {
+        "opacity": "0.04",
+        "transform": "translate(105.92,189.04) scale(3.26)"
+      }
+    ],
+    [
+      15631,
+      "circle",
+      {
+        "opacity": "0.05",
+        "transform": "translate(107.23,196.08) scale(1.98)"
+      }
+    ]
+  ]
+}

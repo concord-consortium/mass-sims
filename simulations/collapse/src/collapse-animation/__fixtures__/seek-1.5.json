@@ -1,0 +1,313 @@
+{
+  "t": 1.5,
+  "elementCount": 16473,
+  "order": [[0, 16473]],
+  "changes": [
+    [
+      6069,
+      "g",
+      {
+        "transform": "translate(1.06,99.53) rotate(19.99,112.17,106.41) translate(112.17,106.41) scale(0.6) translate(-112.17,-106.41)"
+      }
+    ],
+    [
+      6075,
+      "g",
+      {
+        "transform": "translate(-7.55,104.4) rotate(-7.46,111.88,108.07) translate(111.88,108.07) scale(0.6) translate(-111.88,-108.07)"
+      }
+    ],
+    [
+      6081,
+      "g",
+      {
+        "transform": "translate(0.6,97.45) rotate(32.3,111.6,109.46) translate(111.6,109.46) scale(0.6) translate(-111.6,-109.46)"
+      }
+    ],
+    [
+      6087,
+      "g",
+      {
+        "transform": "translate(2.91,93.43) rotate(81.12,111.75,111.3) translate(111.75,111.3) scale(0.6) translate(-111.75,-111.3)"
+      }
+    ],
+    [
+      6171,
+      "g",
+      {
+        "transform": "translate(-7.51,104.84) rotate(29.86,113.5,106.37) translate(113.5,106.37) scale(0.6) translate(-113.5,-106.37)"
+      }
+    ],
+    [
+      6177,
+      "g",
+      {
+        "transform": "translate(-4.42,100.74) rotate(96.47,113.96,107.9) translate(113.96,107.9) scale(0.6) translate(-113.96,-107.9)"
+      }
+    ],
+    [
+      6183,
+      "g",
+      {
+        "transform": "translate(2.2,93.72) rotate(86.55,113.55,109.86) translate(113.55,109.86) scale(0.6) translate(-113.55,-109.86)"
+      }
+    ],
+    [
+      6189,
+      "g",
+      {
+        "transform": "translate(-3.86,97.34) rotate(-55.78,113.19,111.55) translate(113.19,111.55) scale(0.6) translate(-113.19,-111.55)"
+      }
+    ],
+    [
+      6273,
+      "g",
+      {
+        "transform": "translate(-6.96,103.67) rotate(43.85,114.93,106.24) translate(114.93,106.24) scale(0.6) translate(-114.93,-106.24)"
+      }
+    ],
+    [
+      6279,
+      "g",
+      {
+        "transform": "translate(-5.51,100.9) rotate(-60.44,115.19,107.68) translate(115.19,107.68) scale(0.6) translate(-115.19,-107.68)"
+      }
+    ],
+    [
+      6285,
+      "g",
+      {
+        "transform": "translate(3.86,91.09) rotate(14.15,115.3,109.38) translate(115.3,109.38) scale(0.6) translate(-115.3,-109.38)"
+      }
+    ],
+    [
+      6369,
+      "g",
+      {
+        "transform": "translate(-0.51,96.73) rotate(82.64,117.16,105.99) translate(117.16,105.99) scale(0.6) translate(-117.16,-105.99)"
+      }
+    ],
+    [
+      6453,
+      "g",
+      {
+        "transform": "translate(-1.14,96.52) rotate(-33.19,118.56,105.76) translate(118.56,105.76) scale(0.6) translate(-118.56,-105.76)"
+      }
+    ],
+    [
+      14477,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(3.12,89.2) rotate(116.07,120.08,108.47)"
+      }
+    ],
+    [
+      14478,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(-1.89,94.55) rotate(142.26,120.15,107.69)"
+      }
+    ],
+    [
+      14479,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(1.43,95.33) rotate(-77.55,111.47,111.98)"
+      }
+    ],
+    [
+      14480,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(3.38,98.78) rotate(60.34,110.82,106.68)"
+      }
+    ],
+    [
+      14481,
+      "polygon",
+      {
+        "opacity": "1",
+        "transform": "translate(6.8,93.46) rotate(-2.61,111.4,109.07)"
+      }
+    ],
+    [
+      14628,
+      "g",
+      {
+        "transform": "translate(-8.56,98.22) rotate(-86.72,115.48,109.9)"
+      }
+    ],
+    [
+      14629,
+      "polygon",
+      {
+        "stroke": "#5A5146",
+        "stroke-width": "0.55"
+      }
+    ],
+    [
+      15613,
+      "circle",
+      {
+        "opacity": "0.21",
+        "transform": "translate(111.54,196.33) scale(7.24)"
+      }
+    ],
+    [
+      15614,
+      "circle",
+      {
+        "opacity": "0.18",
+        "transform": "translate(112.95,196.39) scale(6.8)"
+      }
+    ],
+    [
+      15615,
+      "circle",
+      {
+        "opacity": "0.25",
+        "transform": "translate(110.77,199.46) scale(6.09)"
+      }
+    ],
+    [
+      15616,
+      "circle",
+      {
+        "opacity": "0.24",
+        "transform": "translate(114.87,197.64) scale(4.14)"
+      }
+    ],
+    [
+      15617,
+      "circle",
+      {
+        "opacity": "0.31",
+        "transform": "translate(116.19,196.26) scale(3.39)"
+      }
+    ],
+    [
+      15618,
+      "circle",
+      {
+        "opacity": "0.38",
+        "transform": "translate(109.44,195.37) scale(0.87)"
+      }
+    ],
+    [
+      15619,
+      "circle",
+      {
+        "opacity": "0.39",
+        "transform": "translate(114.82,195.75) scale(1.07)"
+      }
+    ],
+    [
+      15620,
+      "circle",
+      {
+        "opacity": "0.34",
+        "transform": "translate(116.32,194.92) scale(1.04)"
+      }
+    ],
+    [
+      15621,
+      "circle",
+      {
+        "opacity": "0.32",
+        "transform": "translate(117.41,196.05) scale(0.99)"
+      }
+    ],
+    [
+      15622,
+      "circle",
+      {
+        "opacity": "0.4",
+        "transform": "translate(110.17,194.69) scale(1.57)"
+      }
+    ],
+    [
+      15623,
+      "circle",
+      {
+        "opacity": "0.38",
+        "transform": "translate(117.15,199.33) scale(0.86)"
+      }
+    ],
+    [
+      15624,
+      "circle",
+      {
+        "opacity": "0.36",
+        "transform": "translate(111.13,196.32) scale(1.57)"
+      }
+    ],
+    [
+      15625,
+      "circle",
+      {
+        "opacity": "0.38",
+        "transform": "translate(115.08,195.29) scale(0.89)"
+      }
+    ],
+    [
+      15626,
+      "circle",
+      {
+        "opacity": "0.41",
+        "transform": "translate(108.65,205.83) scale(3.87)"
+      }
+    ],
+    [
+      15627,
+      "circle",
+      {
+        "opacity": "0.44",
+        "transform": "translate(110.47,203.49) scale(3.74)"
+      }
+    ],
+    [
+      15628,
+      "circle",
+      {
+        "opacity": "0.41",
+        "transform": "translate(115.01,204.84) scale(1.23)"
+      }
+    ],
+    [
+      15629,
+      "circle",
+      {
+        "opacity": "0.38",
+        "transform": "translate(106.71,202.59) scale(1.4)"
+      }
+    ],
+    [
+      15630,
+      "circle",
+      {
+        "opacity": "0.4",
+        "transform": "translate(104.16,203.91) scale(1.5)"
+      }
+    ],
+    [
+      15631,
+      "circle",
+      {
+        "opacity": "0.39",
+        "transform": "translate(105.94,205.11) scale(1.07)"
+      }
+    ],
+    [
+      15632,
+      "circle",
+      {
+        "opacity": "0.45",
+        "transform": "translate(104.16,204.15) scale(1.02)"
+      }
+    ]
+  ]
+}
