@@ -62,8 +62,8 @@ actions.
   and announces the new state ("Sorted by Erosion rate, lowest first."). The picture and delete columns
   have visually hidden headings ("Cave", "Delete row").
 - **Rows are tab stops.** Each row has `tabindex="0"` and an `aria-label` with its three values
-  ("Sample at 150,000 years before collapse, erosion rate 26 mm per 1,000 years, rock above cave
-  7,300 mm", plus ", collapsed" on the sample where the roof failed). Click, Enter, or Space selects
+  ("Sample at 150,000 years before collapse, erosion rate 26 mm per 1,000 years, weathered rock
+  10,750 mm", plus ", collapsed" on the sample where the roof failed). Click, Enter, or Space selects
   a row; doing it again deselects it. The selected row has **`aria-current="true"`**, not
   `aria-selected`, which only means something in a grid, listbox, or tree. Each row's delete button
   is its own tab stop, named "Delete the sample at 150,000 years before collapse". The thumbnail is
@@ -127,7 +127,7 @@ react-aria `Modal`.
   in any column reorders all four tables and the data table, sets `aria-sort` on that column's `th`
   in every table, and announces as the data table does.
 - **Rows.** Each row's `aria-label` starts with its trial: "Trial B, 0 years before collapse,
-  erosion rate 26 mm per 1,000 years, rock above cave 0 mm, collapsed". Each column's rows have
+  erosion rate 57 mm per 1,000 years, weathered rock 0 mm, collapsed". Each column's rows have
   one tab stop, the first row, so coming back to a column starts at the top. The thumbnail is
   `aria-hidden`.
 - **Linked and pinned years.** A year is what the four trials share. Hovering a row, or focusing

@@ -21,20 +21,22 @@ function restoreTrialAWithSamples({
   selected = "A",
   extraTrials = {},
   timelineIndex = 0,
+  version = 3,
 }: {
   selected?: string;
   extraTrials?: object;
   timelineIndex?: number;
+  version?: number;
 } = {}) {
   const trialA = {
-    samples: [{ id: 1, years: 200000, rate: 20.5, roof: 8800 }],
+    samples: [{ id: 1, years: 200000, rate: 25.5, roof: 12000 }],
     nextSampleId: 2,
     timelineIndex,
   };
   const initMsg = {
     mode: "runtime",
     interactiveState: {
-      version: 2,
+      version,
       trials: { A: trialA, ...extraTrials },
       selectedTrialLetter: selected,
     },
@@ -130,6 +132,13 @@ describe("Collapse App — AP saved state", () => {
     const view = render(<App />);
     expect(view.getByRole("option", { name: /^Trial A/ })).toHaveAttribute("aria-selected", "true");
     expect(selectedHasSamples(view, "A")).toBe(true);
+  });
+
+  it("starts with four empty trials from a version-2 (old erosion model) save", () => {
+    restoreTrialAWithSamples({ version: 2 });
+    const view = render(<App />);
+    expect(trialOptions(view)).toEqual(["Trial A", "Trial B", "Trial C", "Trial D"]);
+    expect(selectedHasSamples(view, "A")).toBe(false);
   });
 
   it("does NOT restore when the init message has interactiveState: null (first session)", () => {

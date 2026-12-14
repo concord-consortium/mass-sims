@@ -108,7 +108,7 @@ test.describe("Data table", () => {
   }) => {
     for (const years of [200000, 100000, 0]) await collapse.sampleAt(years);
     // The last heading is the tab stop just before the first row.
-    await collapse.sortButton("Rock above cave (mm)").focus();
+    await collapse.sortButton("Weathered rock (mm)").focus();
     await page.keyboard.press("Tab");
     await expect(collapse.sampleRow(200000)).toBeFocused();
     await expect(collapse.sampleRow(200000)).toHaveClass(/\bkb-focus\b/);
@@ -242,11 +242,11 @@ test.describe("Compare Trials", () => {
 
     // D has no rows, so its last heading is the frame's last tab stop; Tab wraps to the About button,
     // the first.
-    await collapse.compareSortButton("D", "Rock above cave (mm)").focus();
+    await collapse.compareSortButton("D", "Weathered rock (mm)").focus();
     await page.keyboard.press("Tab");
     await expect(collapse.aboutButton).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(collapse.compareSortButton("D", "Rock above cave (mm)")).toBeFocused();
+    await expect(collapse.compareSortButton("D", "Weathered rock (mm)")).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(collapse.compareDialog).toHaveCount(0);

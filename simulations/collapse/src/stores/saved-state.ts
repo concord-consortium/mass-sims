@@ -5,7 +5,7 @@ import { COLLAPSE_TRIAL_LETTERS, type CollapseTrialLetter } from "../trial-condi
 import type { RootStoreSnapshotOut } from "./root-store";
 import { emptyTrialSnapshot, type TrialState } from "./trial-model";
 
-export const SAVED_STATE_VERSION = 2;
+export const SAVED_STATE_VERSION = 3;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -64,9 +64,6 @@ export function toSavedState(snap: RootStoreSnapshotOut): SavedState {
  *
  * The result is built in A–D order on purpose: `applySnapshot` keeps the key order, and that is the
  * order the Trials panel renders. A future shape change would branch on `version` here.
- *
- * Version 1 (the Starter's random-walk placeholder) is dropped, not migrated: no Collapse activity
- * has shown it to a student.
  */
 export function migrateSavedState(raw: unknown): SavedState | null {
   if (!isObject(raw)) return null;

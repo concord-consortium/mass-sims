@@ -34,7 +34,7 @@ $table-wide: 253.5px;
 // The narrowest table: the one at 767 with a 17px scrollbar. Below it the grid scrolls sideways:
 // four trials side by side is the point of the view. A column also keeps room for a scrollbar,
 // `--scrollbar` wide (see `CompareTrials`), in case it scrolls.
-// Since granite dry's rate became "0.06" (MAS-70), it is about 5px too narrow: with a 15–17px
+// Since granite dry's rate became "0.06", it is about 5px too narrow: with a 15–17px
 // scrollbar, "200,000" and "0.06" touch. Raising this to fit (~174–177) makes the grid scroll
 // sideways at 767 with always-shown scrollbars, so it is kept, and the room is left to find
 // elsewhere in the table. With overlay scrollbars the table is 184.25 and the values fit.

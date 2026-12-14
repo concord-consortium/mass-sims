@@ -10,8 +10,8 @@ import {
 
 const TRIAL = {
   samples: [
-    { id: 1, years: 200000, rate: 29.4, roof: 8800 },
-    { id: 3, years: 0, rate: 31.2, roof: 2800 },
+    { id: 1, years: 200000, rate: 54.4, roof: 12000 },
+    { id: 3, years: 0, rate: 57.2, roof: 0 },
   ],
   nextSampleId: 4,
   timelineIndex: 0,
@@ -19,7 +19,7 @@ const TRIAL = {
 
 /** A trial told apart by its rate, so a test can tell which saved trial landed under which letter. */
 const trialWithRate = (rate: number) => ({
-  samples: [{ id: 1, years: 100000, rate, roof: 5800 }],
+  samples: [{ id: 1, years: 100000, rate, roof: 9500 }],
   nextSampleId: 2,
   timelineIndex: 0,
 });
@@ -38,7 +38,7 @@ function isEmpty(trial: SavedState["trials"]["A"]): boolean {
 describe("migrateSavedState — normalizes to exactly A–D", () => {
   it("passes a state with four valid trials through unchanged", () => {
     const state: SavedState = {
-      version: 2,
+      version: 3,
       trials: {
         A: trialWithRate(1),
         B: trialWithRate(2),
@@ -51,7 +51,7 @@ describe("migrateSavedState — normalizes to exactly A–D", () => {
   });
 
   it("a B-only save → A, B, C, D in that order, B intact, A/C/D empty", () => {
-    const state = migrate({ version: 2, trials: { B: TRIAL }, selectedTrialLetter: "B" });
+    const state = migrate({ version: 3, trials: { B: TRIAL }, selectedTrialLetter: "B" });
     expect(Object.keys(state.trials)).toEqual(["A", "B", "C", "D"]);
     expect(state.trials.B).toEqual(TRIAL);
     expect(isEmpty(state.trials.A)).toBe(true);
@@ -70,7 +70,7 @@ describe("migrateSavedState — normalizes to exactly A–D", () => {
       B: trialWithRate(2),
       A: trialWithRate(1),
     };
-    const state = migrate({ version: 2, trials, selectedTrialLetter: "A" });
+    const state = migrate({ version: 3, trials, selectedTrialLetter: "A" });
     expect(Object.keys(state.trials)).toEqual(["A", "B", "C", "D"]);
     expect(state.trials).toEqual({
       A: trialWithRate(1),
@@ -81,20 +81,20 @@ describe("migrateSavedState — normalizes to exactly A–D", () => {
   });
 
   it('selectedTrialLetter "E" → "A"', () => {
-    const state = migrate({ version: 2, trials: { A: TRIAL }, selectedTrialLetter: "E" });
+    const state = migrate({ version: 3, trials: { A: TRIAL }, selectedTrialLetter: "E" });
     expect(state.selectedTrialLetter).toBe("A");
   });
 
   it('a missing or non-string selectedTrialLetter → "A"', () => {
-    expect(migrate({ version: 2, trials: { A: TRIAL } }).selectedTrialLetter).toBe("A");
+    expect(migrate({ version: 3, trials: { A: TRIAL } }).selectedTrialLetter).toBe("A");
     expect(
-      migrate({ version: 2, trials: { A: TRIAL }, selectedTrialLetter: 3 }).selectedTrialLetter,
+      migrate({ version: 3, trials: { A: TRIAL }, selectedTrialLetter: 3 }).selectedTrialLetter,
     ).toBe("A");
   });
 
   it("one malformed C entry → C empty, A/B/D intact", () => {
     const trials = { A: TRIAL, B: TRIAL, C: { samples: "nope", timelineIndex: 0 }, D: TRIAL };
-    const state = migrate({ version: 2, trials, selectedTrialLetter: "A" });
+    const state = migrate({ version: 3, trials, selectedTrialLetter: "A" });
     expect(isEmpty(state.trials.C)).toBe(true);
     expect(state.trials.A).toEqual(TRIAL);
     expect(state.trials.B).toEqual(TRIAL);
@@ -102,7 +102,7 @@ describe("migrateSavedState — normalizes to exactly A–D", () => {
   });
 
   it("empty trials → four empty trials", () => {
-    const state = migrate({ version: 2, trials: {}, selectedTrialLetter: "A" });
+    const state = migrate({ version: 3, trials: {}, selectedTrialLetter: "A" });
     expect(Object.keys(state.trials)).toEqual(["A", "B", "C", "D"]);
     for (const trial of Object.values(state.trials)) expect(isEmpty(trial)).toBe(true);
   });
@@ -110,12 +110,12 @@ describe("migrateSavedState — normalizes to exactly A–D", () => {
 
 describe("migrateSavedState — replaces trials that can't hydrate cleanly", () => {
   const replaced = (A: unknown) =>
-    isEmpty(migrate({ version: 2, trials: { A }, selectedTrialLetter: "A" }).trials.A);
+    isEmpty(migrate({ version: 3, trials: { A }, selectedTrialLetter: "A" }).trials.A);
   const sample = TRIAL.samples[0];
 
   it("keeps a valid trial, including one with no samples", () => {
     expect(replaced(TRIAL)).toBe(false);
-    expect(migrate({ version: 2, trials: { A: TRIAL } }).trials.A).toEqual(TRIAL);
+    expect(migrate({ version: 3, trials: { A: TRIAL } }).trials.A).toEqual(TRIAL);
     expect(replaced({ samples: [], nextSampleId: 7, timelineIndex: 0 })).toBe(false);
   });
 
@@ -169,12 +169,23 @@ describe("migrateSavedState — unrecognized input", () => {
     "nope",
     [],
     {},
+    { version: 4 },
     { version: 3 },
-    { version: 2 },
-    { version: 2, trials: [] },
-    { version: 2, trials: "nope" },
+    { version: 3, trials: [] },
+    { version: 3, trials: "nope" },
   ])("returns null for %o", (raw) => {
     expect(migrateSavedState(raw)).toBeNull();
+  });
+
+  it("drops a well-formed version-2 (old erosion model) payload", () => {
+    const v2Trial = {
+      samples: [{ id: 1, years: 200000, rate: 29.4, roof: 8800 }],
+      nextSampleId: 2,
+      timelineIndex: 0,
+    };
+    expect(
+      migrateSavedState({ version: 2, trials: { A: v2Trial }, selectedTrialLetter: "A" }),
+    ).toBeNull();
   });
 
   it("drops a version-1 (random-walk placeholder) payload", () => {
@@ -195,7 +206,7 @@ describe("toSavedState + hydrate round-trip", () => {
     const sample = store.takeSample();
     const state = toSavedState(getSnapshot(store));
     expect(state.version).toBe(SAVED_STATE_VERSION);
-    expect(SAVED_STATE_VERSION).toBe(2);
+    expect(SAVED_STATE_VERSION).toBe(3);
     expect(state.selectedTrialLetter).toBe("A");
     expect(state.trials.A).toEqual({ samples: [sample], nextSampleId: 2, timelineIndex: 0 });
   });
@@ -230,7 +241,7 @@ describe("toSavedState + hydrate round-trip", () => {
   });
 
   it("a normalized B-only save hydrates a store to four trials in A–D order", () => {
-    const migrated = migrate({ version: 2, trials: { B: TRIAL }, selectedTrialLetter: "B" });
+    const migrated = migrate({ version: 3, trials: { B: TRIAL }, selectedTrialLetter: "B" });
     const store = createRootStore();
     applySnapshot(store, {
       trials: migrated.trials,
