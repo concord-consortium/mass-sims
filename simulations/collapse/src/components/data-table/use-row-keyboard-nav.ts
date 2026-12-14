@@ -18,6 +18,10 @@ const NAV_KEYS = new Set(["ArrowUp", "ArrowDown", "Home", "End", "ArrowLeft", "A
  *
  * The keyboard ring is `useKeyboardModality`'s.
  *
+ * Selection follows keyboard focus: a row reached by any key (arrows, Home, End, Tab, and the moves
+ * between delete buttons) calls `onKeyboardFocusRow` with that row. A click does not, because the
+ * row's own click handler selects it.
+ *
  * `rememberFocus()` is called just before a delete. After the rows change, focus goes back to the
  * same row position (or its delete button), clamped to the last row, or to the first heading when
  * no rows remain, so it never falls to the page.
@@ -27,8 +31,11 @@ export function useRowKeyboardNav(
   headRowRef: RefObject<HTMLTableRowElement | null>,
   scrollerRef: RefObject<HTMLElement | null>,
   rowCount: number,
+  onKeyboardFocusRow: (row: HTMLElement) => void,
 ) {
   const kbNav = useKeyboardModality(tbodyRef);
+  const onKeyboardFocusRowRef = useRef(onKeyboardFocusRow);
+  onKeyboardFocusRowRef.current = onKeyboardFocusRow;
   const lastHead = useRef<HTMLElement | null>(null);
   const pending = useRef<{ index: number; onDelete: boolean } | null>(null);
 
@@ -54,7 +61,9 @@ export function useRowKeyboardNav(
       const target = e.target as HTMLElement;
       if (scrollBefore !== null) scroller.scrollTop = scrollBefore;
       scrollBefore = null;
-      target.closest("tr")?.scrollIntoView?.({ block: "nearest" });
+      const row = target.closest("tr");
+      row?.scrollIntoView?.({ block: "nearest" });
+      if (row && kbNav.current) onKeyboardFocusRowRef.current(row);
     };
 
     const headings = () => Array.from(headRow.querySelectorAll<HTMLElement>(SORT));

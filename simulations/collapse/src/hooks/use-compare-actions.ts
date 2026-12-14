@@ -2,6 +2,7 @@ import { useAnnounce, useLogEvent } from "@concord-consortium/mass-sims-shared";
 import { formatWhole } from "../model/erosion";
 import { useStores } from "../stores/root-store";
 import { COLLAPSE_TRIAL_LETTERS } from "../trial-conditions";
+import { logLater, useLogEventInOrder } from "./deferred-log";
 
 /**
  * The one write path for the Compare Trials view, so each store write, its log event, and its
@@ -11,7 +12,8 @@ import { COLLAPSE_TRIAL_LETTERS } from "../trial-conditions";
 export function useCompareActions() {
   const store = useStores();
   const { ui } = store;
-  const logEvent = useLogEvent();
+  const logEvent = useLogEventInOrder();
+  const logEventNow = useLogEvent();
   const announce = useAnnounce();
 
   /** Opens with the selected row's year pinned, or no pin without a selection. */
@@ -48,5 +50,20 @@ export function useCompareActions() {
     announce(`${formatWhole(years)} years before collapse pinned. ${where}`);
   };
 
-  return { openCompare, closeCompare, togglePin };
+  /**
+   * Pins `years` when keyboard focus reaches a row with that year, as the data table's selection
+   * follows focus. It never clears the pin, and does not announce: the screen reader already reads
+   * the row's label. Its log event waits until the student stops on a row (see `logLater`).
+   */
+  const pinOnFocus = (years: number) => {
+    if (ui.pinnedYear === years) return;
+    ui.pin(years);
+    const trial = ui.selectedTrialLetter;
+    const trials = store.trialsSampledAt(years);
+    logLater("compare_year_pinned", () =>
+      logEventNow("compare_year_pinned", { trial, years, pinned: true, trials }),
+    );
+  };
+
+  return { openCompare, closeCompare, togglePin, pinOnFocus };
 }

@@ -23,8 +23,8 @@ interface SampleRowProps {
 }
 
 /**
- * One sample. The row is a tab stop with its own label, and Enter or Space selects it, as a click
- * does. Rows use `aria-current`, not `aria-selected`, which only means something in a grid,
+ * One sample. The row is a tab stop with its own label. Keyboard focus selects it (see
+ * `useRowKeyboardNav`), and Enter or Space turns the selection on or off, as a click does. Rows use `aria-current`, not `aria-selected`, which only means something in a grid,
  * listbox or tree. The delete button is a separate tab stop.
  */
 export function SampleRow({

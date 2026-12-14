@@ -66,6 +66,10 @@ export const UiStore = BaseUiStore.volatile(() => ({
     setCollapsePlayed(sampleKey: string | null) {
       self.collapsePlayed = sampleKey;
     },
+    /** Pins `years`, whatever is pinned now. */
+    pin(years: number) {
+      self.pinnedYear = years;
+    },
     /** Pins `years`. Pinning the pinned year clears the pin. */
     togglePin(years: number) {
       self.pinnedYear = self.pinnedYear === years ? null : years;
