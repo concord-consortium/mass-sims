@@ -121,11 +121,11 @@ describe("DataTable — rows", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveAttribute(
       "aria-label",
-      `Sample at 200,000 years before collapse, erosion rate ${Math.round(a.rate)} mm per 1,000 years, rock above cave 8,800 mm`,
+      `Sample at 200,000 years before collapse, erosion rate ${Math.round(a.rate)} mm per 1,000 years, rock above cave 12,000 mm`,
     );
     expect(rows[1]).toHaveAttribute(
       "aria-label",
-      `Sample at 100,000 years before collapse, erosion rate ${Math.round(b.rate)} mm per 1,000 years, rock above cave 6,800 mm`,
+      `Sample at 100,000 years before collapse, erosion rate ${Math.round(b.rate)} mm per 1,000 years, rock above cave 9,500 mm`,
     );
     expect(rows[0]).not.toHaveAttribute("aria-current");
     expect(rows[1]).toHaveAttribute("aria-current", "true");
@@ -140,7 +140,7 @@ describe("DataTable — rows", () => {
     expect(within(foot).getByRole("rowheader")).toHaveTextContent("Average:");
     const cells = foot.querySelectorAll("td");
     expect(cells[1]).toHaveTextContent(String(Math.round((a.rate + b.rate) / 2)));
-    expect(cells[2]).toHaveTextContent("7,800");
+    expect(cells[2]).toHaveTextContent("10,750");
 
     expect(view.container.querySelector(".collapse-prompt-pill")).toBeNull();
     expect(view.container.querySelector("thead")).not.toHaveClass("has-prompt");

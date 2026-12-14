@@ -6,7 +6,7 @@ export interface Sample {
   years: number;
   /** The reported erosion rate, mm / 1,000 yr (jittered). */
   rate: number;
-  /** The rock above the cave, mm (deterministic). */
+  /** The rock above the cave, mm (deterministic). Shown to students as "weathered rock". */
   roof: number;
 }
 

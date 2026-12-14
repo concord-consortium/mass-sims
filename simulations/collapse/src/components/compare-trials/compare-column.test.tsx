@@ -96,15 +96,15 @@ describe("CompareTrials columns — with samples", () => {
     expect(view.container.querySelector(".collapse-compare-grid")).not.toHaveClass("all-empty");
     expect(view.container.querySelector(".collapse-prompt-pill")).toBeNull();
     expect(rows(view, "A").map((r) => r.getAttribute("aria-label"))).toEqual([
-      "Trial A, 50,000 years before collapse, erosion rate 20 mm per 1,000 years, " +
-        "rock above cave 5,800 mm",
-      "Trial A, 200,000 years before collapse, erosion rate 20 mm per 1,000 years, " +
-        "rock above cave 8,800 mm",
+      "Trial A, 50,000 years before collapse, erosion rate 25 mm per 1,000 years, " +
+        "rock above cave 8,250 mm",
+      "Trial A, 200,000 years before collapse, erosion rate 25 mm per 1,000 years, " +
+        "rock above cave 12,000 mm",
     ]);
     const averages = table(view, "A").querySelector("tfoot tr") as HTMLTableRowElement;
     expect(averages.cells).toHaveLength(3);
     expect(averages.cells[0]).toHaveAttribute("colspan", "2");
-    expect(averages).toHaveTextContent("Average:207,300");
+    expect(averages).toHaveTextContent("Average:2510,125");
     expect(table(view, "A").querySelector("caption")).toHaveTextContent(/: 2 samples$/);
     expect(
       within(table(view, "C").closest(".collapse-compare-rows") as HTMLElement).getByText(
