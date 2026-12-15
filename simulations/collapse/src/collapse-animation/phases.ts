@@ -265,7 +265,7 @@ export interface GroanPose {
   x: number;
   y: number;
   a: number;
-  wob: number;
+  wob?: number;
 }
 
 /**

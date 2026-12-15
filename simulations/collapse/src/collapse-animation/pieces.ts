@@ -93,10 +93,10 @@ const AY1 = 140;
 const MORTAR_SEED = SEED ^ 0x5bf03635;
 const LIP_SEED = SEED ^ 0x2f1e8d43;
 
-type Pt = [number, number];
+export type Pt = [number, number];
 
-/** A rigid piece that the physics moves: a roof block, a floor slab or a car. */
-export interface Body {
+/** What a rigid piece is built with: a roof block, a floor slab or a car. */
+export interface BodyBuild {
   el: Element;
   dust: string;
   /** Center, half width and half height at rest. */
@@ -104,21 +104,17 @@ export interface Body {
   cy: number;
   hw: number;
   hh: number;
-  /** The speed and turn rate it starts with. */
-  vx: number;
-  vy: number;
-  va: number;
   mass: number;
-  /** How much it fights being moved along the ground, how easily it slides, and the steepest
-   * slope it stays on. */
+  /**
+   * How much it fights being moved along the ground, how easily it slides, and the steepest
+   * slope it stays on.
+   */
   grip: number;
   slip: number;
   hold: number;
-  /** When it lets go. */
-  t0: number;
   /** The radius it knocks other pieces with. */
   rad: number;
-  /** The values `reset` puts back on each play. */
+  /** The start values that `bodyStart` puts back on each play. */
   kvx: number;
   kvy: number;
   kva: number;
@@ -164,15 +160,120 @@ export interface Body {
   backPuffDx?: number;
   backAt?: number;
   ease?: boolean;
-  pivot?: Pt | null;
-  tipDir?: number;
   tipGo?: number;
   spin?: number;
 }
 
+/** A rigid piece's state while it moves. `bodyStart` gives the values each play starts with. */
+export interface BodyRun {
+  /** Offset from where it is drawn, and its angle in degrees. */
+  x: number;
+  y: number;
+  a: number;
+  /** Speed and turn rate. */
+  vx: number;
+  vy: number;
+  va: number;
+  /** When it lets go. A knock can move this earlier. */
+  t0: number;
+  /** A small extra angle that only the drawing uses. */
+  wob: number;
+  /** For the right car: the point it tips about, its direction, and when it went over. */
+  pivot: Pt | null;
+  tipDir: number;
+  held: number | null;
+  /** Whether it is down, the angle and line it rests on, and the point a car falls over about. */
+  rest: boolean;
+  aRest: number;
+  supY: number | null;
+  plantX: number | null;
+  plantY: number;
+  topDrop: number;
+  laid: boolean;
+  /** Wall dust: already puffed, already grazed, and when it last touched a wall. */
+  wallPuffed: boolean;
+  wallGrazed: boolean;
+  wallT: number | null;
+  /** The cars' landings. */
+  hopped: boolean;
+  fallV: number;
+  firstHit: boolean;
+  carSink: number;
+  bedded: boolean;
+  bedSink: number;
+  bedPuffed: boolean;
+  dropVn: number;
+  dropPX: number | null;
+  dropPY: number | null;
+  fallSink: number;
+  fallRate: number;
+  landPuffed: boolean;
+  /** How far it still has to bed down. */
+  sink: number;
+  /** Whether it has its outline, and whether it has moved in front of the soil or to the back. */
+  inked: boolean;
+  fronted: boolean;
+  bked: boolean;
+}
+
+export type Body = BodyBuild & BodyRun;
+
+/** The state a body starts each play with. */
+export function bodyStart(b: BodyBuild): BodyRun {
+  return {
+    x: 0,
+    y: 0,
+    a: 0,
+    vx: b.kvx,
+    vy: b.kvy,
+    va: b.kva,
+    t0: b.t00,
+    wob: 0,
+    pivot: b.pivot0,
+    tipDir: b.tip0,
+    held: null,
+    rest: false,
+    aRest: 0,
+    supY: null,
+    plantX: null,
+    plantY: 0,
+    topDrop: 0,
+    laid: false,
+    wallPuffed: false,
+    wallGrazed: false,
+    wallT: null,
+    hopped: false,
+    fallV: 0,
+    firstHit: false,
+    carSink: 0,
+    bedded: false,
+    bedSink: 0,
+    bedPuffed: false,
+    dropVn: 0,
+    dropPX: null,
+    dropPY: null,
+    fallSink: 0,
+    fallRate: 0,
+    landPuffed: false,
+    sink: 0,
+    inked: false,
+    fronted: false,
+    bked: false,
+  };
+}
+
 /** What a body is built from. `body()` fills in the rest. */
-type BodyInit = Omit<Body, "rad" | "kvx" | "kvy" | "kva" | "pivot0" | "tip0" | "t00" | "hold"> & {
+type BodyInit = Omit<
+  BodyBuild,
+  "rad" | "kvx" | "kvy" | "kva" | "pivot0" | "tip0" | "t00" | "hold"
+> & {
   hold?: number;
+  vx: number;
+  vy: number;
+  va: number;
+  t0: number;
+  pivot?: Pt;
+  tipDir?: number;
 };
 
 /** A small piece that only falls (it doesn't push other pieces): a crumb, mortar or soil. */
@@ -198,8 +299,28 @@ export interface Grain {
   back?: boolean;
   homeLay?: Element;
   backLay?: Element | null;
-  /** Whether a crumb is showing. */
+  /** Whether it is showing (crumbs only start showing when they let go). */
   on?: boolean;
+  /** Its state while it moves: offset, angle, speeds, down, and moved behind the heap. */
+  x: number;
+  y: number;
+  a: number;
+  vx: number;
+  vy: number;
+  va: number;
+  rest: boolean;
+  behind: boolean;
+}
+
+type GrainInit = Omit<Grain, "x" | "y" | "a" | "vx" | "vy" | "va" | "rest" | "behind">;
+
+/** The state a grain starts each play with. */
+export function grainStart(g: GrainInit) {
+  return { x: 0, y: 0, a: 0, vx: g.kvx, vy: g.kvy, va: g.kva, rest: false, behind: false };
+}
+
+function grain(g: GrainInit): Grain {
+  return { ...g, ...grainStart(g) };
 }
 
 /** A dust circle, reused from a fixed pool. */
@@ -213,6 +334,8 @@ export interface Puff {
   vy: number;
   r0: number;
   r1: number;
+  /** A rising wisp (true) or an ordinary puff that sinks. */
+  rise: boolean;
   on?: boolean;
 }
 
@@ -241,8 +364,7 @@ function ptsToD(p: string): string {
 /** Fills in the values every body needs. */
 function body(o: BodyInit): Body {
   const grip = o.grip || 1;
-  const pivot = o.pivot || null;
-  return {
+  const build: BodyBuild = {
     ...o,
     // The circle it knocks other pieces with: the geometric mean of its half sizes, so a long
     // thin slab doesn't get a slab-length circle.
@@ -253,11 +375,12 @@ function body(o: BodyInit): Body {
     kvx: o.vx || 0,
     kvy: o.vy || 0,
     kva: o.va || 0,
-    pivot0: pivot,
+    pivot0: o.pivot || null,
     tip0: o.tipDir || 0,
     // A knocked stone moves its own t0 earlier, so the first value is kept for the next play.
     t00: o.t0,
   };
+  return { ...build, ...bodyStart(build) };
 }
 
 /** A craggy break between two heights: most points near x, about one in three well off it. */
@@ -536,19 +659,21 @@ export function buildPieces(
         pOut.appendChild(pA);
         mgBox.appendChild(pOut);
         const pn = nearestBlock(px, py);
-        grains.push({
-          el: pOut,
-          mort: true,
-          r: pr * 0.8,
-          cx: px,
-          cy: py,
-          sfx: ` translate(${n2(px)},${n2(py)}) scale(${MG_SHRINK}) translate(${n2(-px)},${n2(-py)})`,
-          ...groanOf(pn),
-          kvx: (mgRnd() - 0.5) * 13 + ((px - MID) / 58) * 6,
-          kvy: 1 + mgRnd() * 10,
-          kva: (mgRnd() - 0.5) * 220,
-          t0: (pn >= 0 ? rockT(pn) : phaseAt(px)) + MG_LEAD + mgRnd() * MG_JIT,
-        });
+        grains.push(
+          grain({
+            el: pOut,
+            mort: true,
+            r: pr * 0.8,
+            cx: px,
+            cy: py,
+            sfx: ` translate(${n2(px)},${n2(py)}) scale(${MG_SHRINK}) translate(${n2(-px)},${n2(-py)})`,
+            ...groanOf(pn),
+            kvx: (mgRnd() - 0.5) * 13 + ((px - MID) / 58) * 6,
+            kvy: 1 + mgRnd() * 10,
+            kva: (mgRnd() - 0.5) * 220,
+            t0: (pn >= 0 ? rockT(pn) : phaseAt(px)) + MG_LEAD + mgRnd() * MG_JIT,
+          }),
+        );
       }
     }
 
@@ -604,19 +729,21 @@ export function buildPieces(
           qOut.appendChild(qA);
           lgBox.appendChild(qOut);
           const qn = nearestBlock(qx, qy);
-          grains.push({
-            el: qOut,
-            mort: true,
-            r: qr * 0.8,
-            cx: qx,
-            cy: qy,
-            sfx: ` translate(${n2(qx)},${n2(qy)}) scale(${MG_SHRINK}) translate(${n2(-qx)},${n2(-qy)})`,
-            ...groanOf(qn),
-            kvx: (lgRnd() - 0.5) * 13 + ((qx - MID) / 58) * 6,
-            kvy: 1 + lgRnd() * 10,
-            kva: (lgRnd() - 0.5) * 220,
-            t0: (qn >= 0 ? rockT(qn) : phaseAt(qx)) + MG_LEAD + lgRnd() * MG_JIT,
-          });
+          grains.push(
+            grain({
+              el: qOut,
+              mort: true,
+              r: qr * 0.8,
+              cx: qx,
+              cy: qy,
+              sfx: ` translate(${n2(qx)},${n2(qy)}) scale(${MG_SHRINK}) translate(${n2(-qx)},${n2(-qy)})`,
+              ...groanOf(qn),
+              kvx: (lgRnd() - 0.5) * 13 + ((qx - MID) / 58) * 6,
+              kvy: 1 + lgRnd() * 10,
+              kva: (lgRnd() - 0.5) * 220,
+              t0: (qn >= 0 ? rockT(qn) : phaseAt(qx)) + MG_LEAD + lgRnd() * MG_JIT,
+            }),
+          );
         }
       }
     }
@@ -640,17 +767,19 @@ export function buildPieces(
       const ox = gx - (b.x0 + b.x1) / 2;
       const oy = gy - (b.y0 + b.y1) / 2;
       const L = Math.hypot(ox, oy) || 1;
-      grains.push({
-        el: null,
-        r: GRAIN_R[0] + (GRAIN_R[1] - GRAIN_R[0]) * rnd(),
-        cx: gx + (ox / L) * GRAIN_OUT,
-        cy: gy + (oy / L) * GRAIN_OUT,
-        kvx: (rnd() - 0.5) * 16,
-        kvy: (rnd() - 0.5) * 6,
-        kva: (rnd() - 0.5) * 320,
-        ...groanOf(n),
-        t0: rockT(n) + 0.04 + rnd() * 0.22,
-      });
+      grains.push(
+        grain({
+          el: null,
+          r: GRAIN_R[0] + (GRAIN_R[1] - GRAIN_R[0]) * rnd(),
+          cx: gx + (ox / L) * GRAIN_OUT,
+          cy: gy + (oy / L) * GRAIN_OUT,
+          kvx: (rnd() - 0.5) * 16,
+          kvy: (rnd() - 0.5) * 6,
+          kva: (rnd() - 0.5) * 320,
+          ...groanOf(n),
+          t0: rockT(n) + 0.04 + rnd() * 0.22,
+        }),
+      );
     }
     const w = b.x1 - b.x0;
     const h = b.y1 - b.y0;
@@ -730,7 +859,7 @@ export function buildPieces(
       const bEl = tagAs(ringPiece([src.soil], bRing), "soil", bIx, 3);
       laySoil.appendChild(bEl);
       const j4 = inJolt4(bcx);
-      const grain: Grain = {
+      const gr = grain({
         el: bEl,
         soil: true,
         // The soil rides the floor it lies on: the left raft, or slab04.
@@ -753,12 +882,12 @@ export function buildPieces(
           soilRelease(bcx, ordered, rockT, phaseSoilAt) +
           (Math.abs(bcx - MID) / 58) * 0.06 +
           rnd() * 0.1,
-      };
-      grains.push(grain);
+      });
+      grains.push(gr);
       // Remember when this column's soil goes, so the floor above can follow it.
       const sc = Math.round(bcx);
       const prev = soilT.get(sc);
-      if (prev === undefined || grain.t0 > prev) soilT.set(sc, grain.t0);
+      if (prev === undefined || gr.t0 > prev) soilT.set(sc, gr.t0);
     }
   }
 
@@ -945,7 +1074,7 @@ export function buildPieces(
   for (let i = 0; i < PUFF_COUNT; i++) {
     const c = mk("circle", { r: 1, cx: 0, cy: 0, fill: DUST_ROCK, opacity: 0 });
     layDust.appendChild(c);
-    puffs.push({ el: c, life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, r0: 1, r1: 2 });
+    puffs.push({ el: c, life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, r0: 1, r1: 2, rise: false });
   }
 
   return { bodies, grains, puffs };
