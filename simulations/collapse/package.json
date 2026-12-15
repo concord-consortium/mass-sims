@@ -33,7 +33,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "clean": "rimraf --glob dist '*.tsbuildinfo'",
-    "extract-art": "tsx scripts/extract-cave-art.ts"
+    "extract-art": "tsx scripts/extract-cave-art.ts",
+    "check-ruler": "tsx scripts/check-ruler-alignment.ts"
   },
   "dependencies": {
     "@concord-consortium/mass-sims-shared": "0.1.1",
