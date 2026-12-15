@@ -283,16 +283,14 @@ export const WALL_AGAIN = 0.05;
 export const GRAIN_PER = 5;
 export const GRAIN_R: readonly [number, number] = [0.45, 1.5];
 export const GRAIN_OUT = 0.8;
-/** How long a cell of mortar takes to crumble, and the shorter time in phase 1. */
-export const SHELL_FADE = 0.42;
-export const PH1_SHELL_FADE = 0.22;
 /** The mortar grid step, and a grain's radius (it must beat half the step's diagonal, 1.20). */
 export const MG_S = 1.7;
 export const MG_R = 2.0;
 /** A mortar grain shrinks to this share when it lets go, so the brown doesn't multiply. */
 export const MG_SHRINK = 0.6;
-/** When a grain goes, against its own stone. */
+/** When a grain goes, against its own stone, and how much it scatters around that. */
 export const MG_LEAD = 0.0;
+export const MG_JIT = 0.08;
 /** How far the cave's blocks stand out from the hole's outline, below this depth. */
 export const GRAIN_WALL_PAD = 2.5;
 export const WALL_PAD_Y = 132;
