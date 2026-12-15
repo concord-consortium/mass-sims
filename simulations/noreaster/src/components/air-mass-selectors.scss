@@ -1,3 +1,4 @@
+@use "@concord-consortium/mass-sims-shared/styles/mixins" as mixins;
 @use "@concord-consortium/mass-sims-shared/styles/tokens" as tokens;
 @use "../theme" as theme;
 
@@ -132,18 +133,7 @@
     width: 100%;
 
     .react-aria-Label {
-      border: 0;
-      clip-path: inset(50%);
-      height: 1px;
-      margin: -1px;
-      // `clip` (not `hidden`): still hides the label + keeps it in the a11y tree, but leaves
-      // overflow-x != "hidden" so the /__preview clipped-text detector doesn't false-positive on
-      // this intentionally sr-only field label (which would otherwise bury real clip warnings).
-      overflow: clip;
-      padding: 0;
-      position: absolute;
-      white-space: nowrap;
-      width: 1px;
+      @include mixins.visually-hidden;
     }
 
     .react-aria-Button {

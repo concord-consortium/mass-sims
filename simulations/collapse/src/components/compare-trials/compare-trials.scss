@@ -1,4 +1,5 @@
 @use "sass:math";
+@use "@concord-consortium/mass-sims-shared/styles/mixins" as mixins;
 @use "@concord-consortium/mass-sims-shared/styles/tokens" as tokens;
 @use "../../theme" as theme;
 @use "../trials-panel/condition-attr";
@@ -206,12 +207,7 @@ $sticky-z: 2;
 @container compare-grid (max-width: 800px) {
   .collapse-compare-grid.cmp-gutter {
     .collapse-lead-zero {
-      clip-path: inset(50%);
-      height: 1px;
-      overflow: clip;
-      position: absolute;
-      white-space: nowrap;
-      width: 1px;
+      @include mixins.visually-hidden;
     }
 
     col.cmp-rate {
