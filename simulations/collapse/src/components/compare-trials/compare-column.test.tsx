@@ -123,16 +123,20 @@ describe("CompareTrials columns — with samples", () => {
     expect(row.querySelectorAll("td")[3].innerHTML).toBe("0");
   });
 
-  it("draws the hidden thumbnail stand-in in each row", () => {
+  it("draws each sample's hidden thumbnail in its row", () => {
     const { view } = setup(seed);
     const all = ["A", "B"].flatMap((letter) => rows(view, letter));
     expect(all).toHaveLength(3);
-    for (const row of all) {
-      expect(row.querySelector(".cmp-pic .collapse-pic-standin")).toHaveAttribute(
-        "aria-hidden",
-        "true",
-      );
-    }
+    const names = all.map((row) => {
+      const img = row.querySelector(".cmp-pic img");
+      expect(img).toHaveAttribute("aria-hidden", "true");
+      return img?.getAttribute("src")?.match(/thumbs\/(.+)\.png$/)?.[1];
+    });
+    expect(names.sort()).toEqual([
+      "limestone-dry-200000",
+      "limestone-dry-50000",
+      "limestone-wet-0",
+    ]);
   });
 
   it("sorts every column, and the data table's sort, from any heading", () => {

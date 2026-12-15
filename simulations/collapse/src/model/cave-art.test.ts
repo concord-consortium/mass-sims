@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { caveAltText } from "./cave-art";
+import { TRIAL_CONDITIONS } from "../trial-conditions";
+import { caveAltText, caveArtFor, caveThumbFor } from "./cave-art";
 import { roofAt } from "./erosion";
+import { TIMELINE_VALUES } from "./timeline";
 
 describe("caveAltText", () => {
   it("describes limestone with grass before the museum is built", () => {
@@ -49,5 +51,26 @@ describe("caveAltText", () => {
   it("describes wet limestone year 0 before the fall with year 10's roof", () => {
     const c = { rock: "Limestone", moisture: "Wet" } as const;
     expect(caveAltText(c, 0, roofAt(c, 10))).toContain("under 1,001 millimeters of rock");
+  });
+});
+
+describe("caveArtFor and caveThumbFor", () => {
+  const all = Object.values(TRIAL_CONDITIONS).flatMap((c) =>
+    TIMELINE_VALUES.map((years) => [c, years] as const),
+  );
+
+  it("find a drawing and a thumbnail for every trial at every timeline stop", () => {
+    expect(all).toHaveLength(64);
+    for (const [c, years] of all) {
+      const name = `${c.rock.toLowerCase()}-${c.moisture.toLowerCase()}-${years}`;
+      expect(caveArtFor(c, years)).toMatch(new RegExp(`/${name}\\.svg$`));
+      expect(caveThumbFor(c, years)).toMatch(new RegExp(`/thumbs/${name}\\.png$`));
+    }
+  });
+
+  it("return null for years with no drawing", () => {
+    const c = TRIAL_CONDITIONS.A;
+    expect(caveArtFor(c, 7)).toBeNull();
+    expect(caveThumbFor(c, 7)).toBeNull();
   });
 });
