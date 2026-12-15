@@ -19,6 +19,12 @@
     position: relative;
   }
 
+  // The picture, read out as one image. The Replay button is beside it, in `.collapse-pic`.
+  .collapse-pic-figure {
+    inset: 0;
+    position: absolute;
+  }
+
   // The 285 × 257 drawing and the ruler over it, at natural size and centered, so the crop trims
   // the drawing's edges equally. They are one unit, so the ruler can't move away from the art.
   .collapse-pic-canvas {
@@ -34,6 +40,27 @@
       left: 0;
       position: absolute;
       top: 0;
+    }
+  }
+
+  // The collapse's own drawing, inline so the engine can move its pieces. Empty until it loads.
+  .collapse-pic-live {
+    inset: 0;
+    position: absolute;
+
+    > svg {
+      display: block;
+    }
+  }
+
+  // Year 10's ruler and reading, shown as the collapse starts. It fades out over one second as
+  // the roof falls; `forwards`, so it stays out until the element is replaced for the next play.
+  .collapse-pic-ghost {
+    inset: 0;
+    position: absolute;
+
+    &.is-fading {
+      animation: collapse-ghost-out 1s linear forwards;
     }
   }
 
@@ -83,8 +110,49 @@
     white-space: nowrap;
   }
 
+  // Replay, over the picture's bottom-right corner, 10px in. Square: 8px padding each side of the
+  // 24px icon makes it 44 × 44. Hidden while the collapse runs, with `visibility` so it keeps its
+  // place. It leaves at once and comes back with its fade.
+  .button.collapse-pic-replay {
+    bottom: 10px;
+    padding: 8px;
+    position: absolute;
+    right: 10px;
+    transition:
+      opacity 240ms ease,
+      visibility 0s linear 0s;
+    z-index: 1;
+  }
+
+  .is-playing .button.collapse-pic-replay {
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      visibility 0s linear 120ms;
+    visibility: hidden;
+  }
+
+  // No transition when motion is reduced. A shortened duration would leave the visibility delay
+  // behind, and the button would stay hidden.
+  @media (prefers-reduced-motion: reduce) {
+    .button.collapse-pic-replay,
+    .is-playing .button.collapse-pic-replay {
+      transition: none;
+    }
+  }
+
   // The next drawing, loading out of sight while the current one stays (see cross-section.tsx).
   .collapse-pic-preload {
     display: none;
+  }
+}
+
+@keyframes collapse-ghost-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }

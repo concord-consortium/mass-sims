@@ -53,16 +53,6 @@ describe("CrossSection", () => {
     expect(region).toHaveClass("has-pic");
   });
 
-  it("draws no ruler once the roof has collapsed", () => {
-    const { store, view } = setup();
-    sample(store, "B", 0);
-    const figure = view.getByRole("img");
-    expect(figure).toHaveAccessibleName(/roof of the cave has given way/);
-    expect(figure.querySelector("img")?.getAttribute("src")).toMatch(/\/limestone-wet-0\.svg$/);
-    expect(figure.querySelector("svg")).toBeNull();
-    expect(figure.querySelector(".collapse-pic-measure")).toBeNull();
-  });
-
   it("keeps the old picture until the new drawing has loaded", () => {
     const { store, region } = setup();
     sample(store, "A", 200000);

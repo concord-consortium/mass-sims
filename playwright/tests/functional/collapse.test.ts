@@ -230,17 +230,6 @@ test.describe("Cross Section", () => {
     expect(ruler).toEqual(drawing);
   });
 
-  test("wet limestone at year 0 shows the collapsed roof, with no ruler", async () => {
-    await collapse.selectTrial("B");
-    await collapse.sampleAt(0);
-    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
-      /limestone roof of the cave has given way/,
-    );
-    expect(await loadedWidth(collapse.crossSectionDrawing)).toBe(285);
-    await expect(collapse.crossSectionRuler).toHaveCount(0);
-    await expect(collapse.crossSectionReading).toHaveCount(0);
-  });
-
   test("rows show their thumbnails in the data table and in Compare Trials", async ({ page }) => {
     for (const years of [200000, 0]) await collapse.sampleAt(years);
     for (const years of [200000, 0]) {
@@ -251,6 +240,67 @@ test.describe("Cross Section", () => {
       expect(await loadedWidth(collapse.thumbnail(collapse.compareRow("A", years)))).toBe(132);
     }
     await expect(page.locator(".collapse-pic-standin")).toHaveCount(0);
+  });
+});
+
+const ROOF_GAVE_WAY = "The roof gave way. Both parked cars fell into the sinkhole.";
+/** A run lasts about 13 seconds, so wait a little longer than the engine's 15-second limit. */
+const RUN_MS = 16000;
+
+test.describe("The collapse", () => {
+  test("wet limestone at year 0 plays the collapse, then offers Replay", async () => {
+    test.setTimeout(60000);
+    await collapse.recordAnnouncements();
+    await collapse.selectTrial("B");
+    await collapse.sampleAt(0);
+    await expect(collapse.crossSectionBox).toHaveClass(/\bis-playing\b/);
+    await expect(collapse.replayButton).toBeHidden();
+    // The label follows the picture: year 10's text while the roof is still up.
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /^Cross-section, 0 years before collapse\. .*under 1,001 millimeters of rock/,
+    );
+
+    await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/, { timeout: RUN_MS });
+    await expect(collapse.replayButton).toBeVisible();
+    await expect(collapse.replayButton).toHaveAccessibleName("Replay the collapse");
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /limestone roof of the cave has given way/,
+    );
+    await expect.poll(() => collapse.announcements()).toContain(ROOF_GAVE_WAY);
+  });
+});
+
+test.describe("The collapse, with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("shows the end pose; the button plays it, returns focus and says what happened", async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    await collapse.recordAnnouncements();
+    await collapse.selectTrial("B");
+    await collapse.sampleAt(0);
+    await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/);
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /limestone roof of the cave has given way/,
+    );
+    await expect(collapse.replayButton).toHaveAccessibleName("Play the collapse");
+    // The roof has collapsed, so there is no ruler or reading.
+    await expect(collapse.crossSectionRuler).toHaveCount(0);
+    await expect(collapse.crossSectionReading).toHaveCount(0);
+
+    for (const times of [1, 2]) {
+      await collapse.replayButton.focus();
+      await page.keyboard.press("Enter");
+      await expect(collapse.crossSectionBox).toHaveClass(/\bis-playing\b/);
+      await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/, {
+        timeout: RUN_MS,
+      });
+      await expect(collapse.replayButton).toBeFocused();
+      await expect
+        .poll(async () => (await collapse.announcements()).filter((m) => m === ROOF_GAVE_WAY))
+        .toHaveLength(times);
+    }
   });
 });
 

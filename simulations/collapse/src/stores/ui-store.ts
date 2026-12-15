@@ -12,6 +12,9 @@ import type { SortKey, SortState } from "../model/types";
  * `compareOpen` says whether the Compare Trials view is showing. `pinnedYear` is the year that view
  * highlights in every trial.
  *
+ * `collapsePlayed` is the sample (as "B#7") whose collapse has played since it was selected, so the
+ * Cross Section shows its end pose instead of playing it again if the panel is mounted again.
+ *
  * All of these are `.volatile`, so they are not in snapshots: they are not saved, and restoring saved
  * state with `applySnapshot` does not reset them. A volatile value is observed by reference, so
  * every write replaces the object.
@@ -21,6 +24,7 @@ export const UiStore = BaseUiStore.volatile(() => ({
   sort: { key: null, direction: 1 } as SortState,
   compareOpen: false,
   pinnedYear: null as number | null,
+  collapsePlayed: null as string | null,
 }))
   .views((self) => ({
     /** The id of the trial's selected sample, or `null`. The id may name a deleted sample. */
@@ -56,6 +60,10 @@ export const UiStore = BaseUiStore.volatile(() => ({
     /** Closes the view. The pin stays until the next open replaces it. */
     closeCompare() {
       self.compareOpen = false;
+    },
+    /** Records that the collapse played for `sampleKey`, or forgets it with `null`. */
+    setCollapsePlayed(sampleKey: string | null) {
+      self.collapsePlayed = sampleKey;
     },
     /** Pins `years`. Pinning the pinned year clears the pin. */
     togglePin(years: number) {

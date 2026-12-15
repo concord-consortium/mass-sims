@@ -107,6 +107,25 @@ measures the weathered rock.
   the row the student selected already says the same numbers. The old picture stays until the
   next drawing has loaded, so the panel is never empty while it loads.
 - **With no row selected,** the panel says "Select a row in the table to see its cross section."
+- **The collapse.** For wet limestone at year 0, the roof falls in. The panel opens on year 10's
+  picture, ruler and reading, and the text alternative is year 10's text (with "0 years"), because
+  that is what shows. After half a second, the collapse plays for about ten seconds, and the ruler
+  fades out over the first second. When the run ends, the text alternative changes to the collapsed
+  text, and the live region says "The roof gave way. Both parked cars fell into the sinkhole." Every
+  run that plays to its end says it, Replay included. A run that ends without playing says nothing.
+- **Replay.** A button over the picture's bottom-right corner, beside the image, not inside it: an
+  image's contents are hidden from assistive tech. It is named "Replay the collapse", or "Play the
+  collapse" under reduced motion; the name is chosen when the sample is shown and does not change.
+  While the collapse runs, the button is hidden with `visibility`, which also takes it out of the
+  tab order. If the student pressed it, focus goes back to it when the run ends, unless focus has
+  moved somewhere else. It has no announcement of its own: the run's sentence says what happened
+  and that it is over.
+- **Reduced motion.** Nothing plays by itself, and there is no fading ruler: the panel shows the
+  collapsed picture and text at once. The button plays the collapse, because the student asked for
+  it.
+- **Coming back.** Re-sorting the table or opening Compare Trials does not replay the collapse. If
+  the panel is drawn again while the same sample stays selected, it shows the end pose. Selecting
+  another row and coming back plays it again.
 - **Thumbnails.** The small pictures in the data table and in Compare Trials are `aria-hidden`.
 
 ---
