@@ -28,17 +28,16 @@ $pic-col: 36px;
 // the label's left edge over the Rate heading, where a click sorts by Rate.
 $val-years: 52.78px;
 $val-rate: 29.2px;
+// A leading zero, which the narrowest layout hides (see `.collapse-lead-zero`).
+$lead-zero: 8.22px;
 $val-rock: 47.2px;
 // A column's table width at the narrowest (767) and widest (1044) target widths.
 $table-narrow: 184.25px;
 $table-wide: 253.5px;
 // The narrowest table: the one at 767 with a 17px scrollbar. Below it the grid scrolls sideways:
-// four trials side by side is the point of the view. A column also keeps room for a scrollbar,
-// `--scrollbar` wide (see `CompareTrials`), in case it scrolls.
-// Since granite dry's rate became "0.06", it is about 5px too narrow: with a 15–17px
-// scrollbar, "200,000" and "0.06" touch. Raising this to fit (~174–177) makes the grid scroll
-// sideways at 767 with always-shown scrollbars, so it is kept, and the room is left to find
-// elsewhere in the table. With overlay scrollbars the table is 184.25 and the values fit.
+// four trials side by side is the point of the view. While any column scrolls, every column also
+// keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`). This width only fits
+// "200,000" beside "0.06" with the leading zero hidden.
 $table-min: 167px;
 $sticky-z: 2;
 
@@ -51,10 +50,11 @@ $sticky-z: 2;
 
 // A measurement column's width. At the widest, the three share the space equally, so the three
 // headings' bands are even. At the narrowest, each takes its widest value plus the same margin, so
-// every value fits. Both layouts fill the table, so every width between them does too.
-@function col-width($val) {
+// every value fits. Both layouts fill the table, so every width between them does too. `$less`
+// comes off at the narrowest only, and goes to Years.
+@function col-width($val, $less: 0px) {
   @return by-width(
-    $val + math.div($table-min - $pic-col - $val-years - $val-rate - $val-rock, 3),
+    $val - $less + math.div($table-min - $pic-col - $val-years - $val-rate - $val-rock, 3),
     math.div($table-wide - $pic-col, 3),
     $table-min
   );
@@ -168,6 +168,7 @@ $sticky-z: 2;
 // The containing block of the prompt, so the prompt moves down with the grid if the title band
 // grows (a user stylesheet can make the legend wrap).
 .collapse-compare-grid {
+  container: compare-grid / inline-size;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -182,11 +183,41 @@ $sticky-z: 2;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  min-width: calc(#{$table-min + tokens.$border-strong-width} + var(--scrollbar, 0px));
+  min-width: calc(#{$table-min + tokens.$border-strong-width} + var(--gutter, 0px));
 
   &:first-child {
     border-left: 0;
-    min-width: calc(#{$table-min} + var(--scrollbar, 0px));
+    min-width: calc(#{$table-min} + var(--gutter, 0px));
+  }
+}
+
+// While any column scrolls, all four keep room for a scrollbar (see `CompareTrials`).
+.collapse-compare-grid.cmp-gutter {
+  --gutter: var(--scrollbar, 0px);
+
+  .collapse-compare-rows {
+    scrollbar-gutter: stable;
+  }
+}
+
+// With that room taken from a grid 800px wide or less, Years is too narrow for "200,000" beside
+// granite dry's "0.06". The zero is hidden there, but not from screen readers, and the Rate column
+// gives its width to Years. Gated on the grid's width, not the table's: hiding the zero makes room,
+// and a test on the room would undo itself.
+@container compare-grid (max-width: 800px) {
+  .collapse-compare-grid.cmp-gutter {
+    .collapse-lead-zero {
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: clip;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+
+    col.cmp-rate {
+      width: col-width($val-rate, $lead-zero);
+    }
   }
 }
 

@@ -38,16 +38,32 @@ export const CompareTrials = observer(function CompareTrials() {
   useDialogLifecycle(rootRef, { initialFocus: closeRef, opener: ".collapse-compare-button" });
   useFocusTrap(rootRef);
   useCompareKeyboardNav(gridRef, setFocusedYear);
-  // CSS cannot read the scrollbar's width, which is 0 for overlay scrollbars, so measure it on an
-  // element that always scrolls.
+  // Scrollbar room in every column or in none: kept once any column scrolls, so the four tables
+  // stay one width and their values line up across trials. It cannot flip back and forth: the room
+  // narrows the columns but not their rows, so no column starts or stops scrolling because of it.
+  const [gutter, setGutter] = useState(false);
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
+    // CSS cannot read the scrollbar's width, which is 0 for overlay scrollbars, so measure it on an
+    // element that always scrolls. At 0 there is no room to keep.
     const probe = document.createElement("div");
     probe.style.cssText = "overflow-y: scroll; width: 100px; flex: none";
     grid.append(probe);
-    grid.style.setProperty("--scrollbar", `${probe.offsetWidth - probe.clientWidth}px`);
+    const scrollbar = probe.offsetWidth - probe.clientWidth;
     probe.remove();
+    grid.style.setProperty("--scrollbar", `${scrollbar}px`);
+    if (scrollbar === 0) return;
+    const scrollers = [...grid.querySelectorAll<HTMLElement>(".collapse-compare-rows")];
+    const sync = () => setGutter(scrollers.some((s) => s.scrollHeight > s.clientHeight));
+    sync();
+    // The scrollers for a resize, their tables for rows coming and going.
+    const observer = new ResizeObserver(sync);
+    for (const s of scrollers) {
+      observer.observe(s);
+      if (s.firstElementChild) observer.observe(s.firstElementChild);
+    }
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -90,7 +106,7 @@ export const CompareTrials = observer(function CompareTrials() {
         </button>
       </div>
       <div
-        className={allEmpty ? "collapse-compare-grid all-empty" : "collapse-compare-grid"}
+        className={`collapse-compare-grid${allEmpty ? " all-empty" : ""}${gutter ? " cmp-gutter" : ""}`}
         ref={gridRef}
       >
         {COLLAPSE_TRIAL_LETTERS.map((letter) => (

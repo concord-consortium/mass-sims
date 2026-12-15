@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
-import { type Conditions, formatRate, formatWhole } from "../../model/erosion";
+import { type Conditions, formatWhole } from "../../model/erosion";
 import type { Sample } from "../../model/types";
+import { RateText } from "../data-table/rate-text";
 import { sampleRowLabel } from "../data-table/sample-row";
 import { Thumbnail } from "../data-table/thumbnail";
 
@@ -56,7 +57,9 @@ export function CompareRow({
         <Thumbnail conditions={conditions} years={sample.years} />
       </td>
       <td>{formatWhole(sample.years)}</td>
-      <td>{formatRate(sample.rate)}</td>
+      <td>
+        <RateText rate={sample.rate} />
+      </td>
       <td>{formatWhole(sample.roof)}</td>
     </tr>
   );
