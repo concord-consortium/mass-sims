@@ -202,8 +202,7 @@ $sticky-z: 2;
 
 // With that room taken from a grid 800px wide or less, Years is too narrow for "200,000" beside
 // granite dry's "0.06". The zero is hidden there, but not from screen readers, and the Rate column
-// gives its width to Years. Gated on the grid's width, not the table's: hiding the zero makes room,
-// and a test on the room would undo itself.
+// gives its width to Years. The 800px is the prototype's rule.
 @container compare-grid (max-width: 800px) {
   .collapse-compare-grid.cmp-gutter {
     .collapse-lead-zero {
