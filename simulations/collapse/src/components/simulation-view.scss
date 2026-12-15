@@ -104,35 +104,10 @@ $stage-gap: 10px;
       padding: 10px 20px;
     }
 
-    .collapse-placeholder {
-      line-height: tokens.$line-height-sm;
+    // With a picture, the picture fills the box (see cross-section.scss).
+    &.has-pic > .content {
+      align-items: stretch;
+      padding: 0;
     }
-
-    // Which moment the drawing shows. 8px below the chip, which overhangs the box by 17px: top 25.
-    // Set like the timeline's year labels, with half the tracking: it is the longest line in the
-    // narrowest box and may not wrap. The 6px gutters leave the widest caption room at 767px.
-    .collapse-pic-caption {
-      color: tokens.$color-text;
-      font-family: tokens.$font-family-condensed;
-      font-size: tokens.$font-size-base;
-      font-weight: 500;
-      left: 6px;
-      letter-spacing: 0.16px;
-      line-height: 18px;
-      margin: 0;
-      pointer-events: none;
-      position: absolute;
-      right: 6px;
-      text-align: center;
-      top: 25px;
-      white-space: nowrap;
-    }
-  }
-
-  .collapse-placeholder {
-    color: tokens.$color-text;
-    font-size: tokens.$font-size-base;
-    margin: 0;
-    text-align: center;
   }
 }

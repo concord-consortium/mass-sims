@@ -20,6 +20,10 @@ const DESIGN = {
   TICK: 4,
   /** The shortest ruler drawn (design px), so it still reads as a ruler. */
   MIN_LEN: 12,
+  /** The ruler's ink and halo widths, and the gap from the halo to the reading. */
+  INK: 1.5,
+  HALO: 5.5,
+  LABEL_GAP: 4,
 } as const;
 
 const BAKE = { scale: 1.185, dx: 0.3, dy: 10 } as const;
@@ -65,8 +69,16 @@ const LENGTHS: Record<string, number> = {
 
 /** Width of the ruler's dark ink line, as the prototype draws it (read off its red mark). */
 export const STICK_INK_WIDTH = 1.778;
+// The halo and the reading's offset are scaled from the design values by the same factor as the
+// ink width (STICK_INK_WIDTH / DESIGN.INK), multiplied first, as the prototype does.
 /** Width of the white halo drawn under the ink. */
-export const STICK_HALO_WIDTH = (STICK_INK_WIDTH * 5.5) / 1.5;
+export const STICK_HALO_WIDTH = (STICK_INK_WIDTH * DESIGN.HALO) / DESIGN.INK;
+/**
+ * How far left of the ruler's line the reading's edge sits: past the end ticks, past the halo,
+ * and then a gap.
+ */
+export const STICK_LABEL_OFFSET =
+  (STICK_INK_WIDTH * (DESIGN.TICK + DESIGN.HALO / 2 + DESIGN.LABEL_GAP)) / DESIGN.INK;
 export const STICK_INK = "#1B1B1B";
 export const STICK_HALO = "#FFFFFF";
 
