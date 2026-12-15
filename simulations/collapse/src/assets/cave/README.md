@@ -12,8 +12,9 @@ end of the collapse (the settled pose of the animation), in both the drawing and
 ## Where it comes from
 
 The art is copied from the Mass Sims prototype: the `demos` repo, branch `masssims`, file
-`index.html` (its `CAVE_IMG` table), at commit `e28951f` (v1.52). The prototype is the source of
-truth for the art. Don't edit these files by hand.
+`index.html` (its `CAVE_IMG` table), at commit `e28951f` (v1.52). The art and the collapse are
+unchanged at `e11f1b5` (v1.54). The prototype is the source of truth for the art. Don't edit these
+files by hand.
 
 ## Re-running the import
 

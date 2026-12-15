@@ -78,7 +78,7 @@ actions.
   `:focus-visible` is not enough: it does not match the programmatic focus the arrow keys use, so
   arrowing would move an invisible focus. `:focus` is wrong the other way, because a row also takes
   focus on a click. The ring is two rings, white outside blue, because it runs beside the
-  near-black thumbnail.
+  thumbnail, which has both dark and light parts.
 - **Focus after a delete** goes back to the same row position (or its delete button), clamped to
   the last row. When the last row is deleted, it goes to the first sort heading, never to the page.
 - **The scroller takes no `tabindex`.** Its rows are focusable, so the keyboard can already reach
@@ -86,6 +86,28 @@ actions.
 - **Motion.** Rows slide to their new seats after a sort, a delete, or a new sample, and a new
   sample scrolls into view smoothly. Under `prefers-reduced-motion` the rows jump and the scroll is
   instant.
+
+---
+
+## Cross Section
+
+The Cross Section panel shows the selected sample's drawing of the cave, with a ruler that
+measures the weathered rock.
+
+- **One image.** The drawing, the ruler, the ruler's reading ("12,000 mm") and the caption ("200,000
+  yr before collapse") are one element with `role="img"`. Its `aria-label` is a text alternative
+  that says the same: the years, the rock, the cave and the weathered rock in millimeters, for
+  example "Cross-section, 200,000 years before collapse. Under the grass and soil, the rock is
+  limestone all the way down. An arched cave has formed in it, under 12,000 millimeters of
+  rock. …". It has three wordings, for limestone, granite and a collapsed roof. From 20 years
+  before collapse on, it also names the museum and the two cars, because the drawing shows them.
+- **The parts are hidden.** The drawing itself has `alt=""`, and the ruler, the reading and the
+  caption are `aria-hidden`, so a screen reader reads the text alternative once and not the parts.
+- **It follows the selection.** Selecting a row changes the picture. The change is not announced:
+  the row the student selected already says the same numbers. The old picture stays until the
+  next drawing has loaded, so the panel is never empty while it loads.
+- **With no row selected,** the panel says "Select a row in the table to see its cross section."
+- **Thumbnails.** The small pictures in the data table and in Compare Trials are `aria-hidden`.
 
 ---
 

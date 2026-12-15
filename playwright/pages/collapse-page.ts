@@ -119,6 +119,29 @@ export class CollapsePage extends SimulationFramePage {
     return this.crossSectionRegion.locator(".collapse-pic-caption");
   }
 
+  /** The picture as one image, named by its text alternative. */
+  get crossSectionFigure(): Locator {
+    return this.crossSectionRegion.getByRole("img");
+  }
+
+  /** The large drawing, and the ruler drawn over it. */
+  get crossSectionDrawing(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-canvas > img");
+  }
+
+  get crossSectionRuler(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-ruler");
+  }
+
+  get crossSectionReading(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-measure");
+  }
+
+  /** A row's thumbnail image, in either table. */
+  thumbnail(row: Locator): Locator {
+    return row.locator("img.collapse-pic-img");
+  }
+
   /** Moves the timeline to `years` (one of the sixteen values) with the keyboard, then samples. */
   async sampleAt(years: number): Promise<void> {
     await this.timelineSlider.focus();

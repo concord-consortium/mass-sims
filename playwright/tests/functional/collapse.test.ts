@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { CollapsePage } from "../../pages/collapse-page";
 
-// Collapse functional spec: runs once per target width. Covers the timeline's pointer behavior and
-// the data table's keyboard path and layout with the real layout and real input, which the jsdom
-// tests can only approximate.
+// Collapse functional spec: runs once per target width. Covers the timeline's pointer behavior, the
+// data table's keyboard path and layout, and the cross-section drawings, with the real layout and
+// real input, which the jsdom tests can only approximate.
 
 let collapse: CollapsePage;
 
@@ -207,6 +207,50 @@ test.describe("Data table", () => {
         return out;
       });
     await expect.poll(misses).toEqual([]);
+  });
+});
+
+/** Waits for an image to finish loading, and returns its natural width (0 if it failed). */
+async function loadedWidth(img: Locator): Promise<number> {
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete)).toBe(true);
+  return img.evaluate((el: HTMLImageElement) => el.naturalWidth);
+}
+
+test.describe("Cross Section", () => {
+  test("a selected row shows its drawing, with the ruler on it and its reading", async () => {
+    await collapse.sampleAt(200000);
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /^Cross-section, 200,000 years before collapse\. .*limestone .*under 12,000 millimeters/,
+    );
+    expect(await loadedWidth(collapse.crossSectionDrawing)).toBe(285);
+    await expect(collapse.crossSectionReading).toHaveText("12,000 mm");
+    // The ruler's overlay covers the drawing exactly, so the ruler lines up with the art.
+    const drawing = await collapse.crossSectionDrawing.boundingBox();
+    const ruler = await collapse.crossSectionRuler.boundingBox();
+    expect(ruler).toEqual(drawing);
+  });
+
+  test("wet limestone at year 0 shows the collapsed roof, with no ruler", async () => {
+    await collapse.selectTrial("B");
+    await collapse.sampleAt(0);
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /limestone roof of the cave has given way/,
+    );
+    expect(await loadedWidth(collapse.crossSectionDrawing)).toBe(285);
+    await expect(collapse.crossSectionRuler).toHaveCount(0);
+    await expect(collapse.crossSectionReading).toHaveCount(0);
+  });
+
+  test("rows show their thumbnails in the data table and in Compare Trials", async ({ page }) => {
+    for (const years of [200000, 0]) await collapse.sampleAt(years);
+    for (const years of [200000, 0]) {
+      expect(await loadedWidth(collapse.thumbnail(collapse.sampleRow(years)))).toBe(132);
+    }
+    await collapse.compareButton.click();
+    for (const years of [200000, 0]) {
+      expect(await loadedWidth(collapse.thumbnail(collapse.compareRow("A", years)))).toBe(132);
+    }
+    await expect(page.locator(".collapse-pic-standin")).toHaveCount(0);
   });
 });
 
