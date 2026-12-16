@@ -1,3 +1,5 @@
+@use "sass:math";
+@use "@concord-consortium/mass-sims-shared/styles/mixins" as mixins;
 @use "@concord-consortium/mass-sims-shared/styles/tokens" as tokens;
 @use "../../theme" as theme;
 @use "../trials-panel/condition-attr";
@@ -22,35 +24,39 @@ $pic-w: 31.72px;
 $pic-h: 31px;
 $pic-col: 36px;
 // The widest value each column can hold, measured in Roboto Condensed 16px at the rows' tracking:
-// "200,000" and "35". Rock is sized by its heading instead: "Rock" and its chevron are wider than
-// its widest value, "8,800", and a narrower column would put the label's left edge over the Rate
-// heading, where a click sorts by Rate.
+// "200,000" and "0.06" (granite dry's rate, 0.05 ± 15%). Rock is sized by its heading instead:
+// "Rock" and its chevron are wider than its widest value, "12,400", and a narrower column would put
+// the label's left edge over the Rate heading, where a click sorts by Rate.
 $val-years: 52.78px;
-$val-rate: 16.44px;
+$val-rate: 29.2px;
+// A leading zero, which the narrowest layout hides (see `.collapse-lead-zero`).
+$lead-zero: 8.22px;
 $val-rock: 47.2px;
 // A column's table width at the narrowest (767) and widest (1044) target widths.
 $table-narrow: 184.25px;
 $table-wide: 253.5px;
-// The narrowest table: the one at 767 with a 17px scrollbar. Every value and heading fits it.
-// Below it the grid scrolls sideways: four trials side by side is the point of the view. A column
-// also keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`), in case it scrolls.
+// The narrowest table: the one at 767 with a 17px scrollbar. Below it the grid scrolls sideways:
+// four trials side by side is the point of the view. While any column scrolls, every column also
+// keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`). This width needs the
+// leading zero hidden (see `.collapse-lead-zero`).
 $table-min: 167px;
 $sticky-z: 2;
 
 // A length that is `$narrow` at a table `$from` wide and `$wide` at the widest, on a straight line
 // between. `cqi` is the table's width (see `.collapse-compare-sizer`).
 @function by-width($narrow, $wide, $from: $table-narrow) {
-  $slope: ($wide - $narrow) / ($table-wide - $from);
+  $slope: math.div($wide - $narrow, $table-wide - $from);
   @return calc(#{$slope * 100}cqi + #{$narrow - $slope * $from});
 }
 
 // A measurement column's width. At the widest, the three share the space equally, so the three
 // headings' bands are even. At the narrowest, each takes its widest value plus the same margin, so
-// every value fits. Both layouts fill the table, so every width between them does too.
-@function col-width($val) {
+// every value fits. Both layouts fill the table, so every width between them does too. `$less`
+// comes off at the narrowest only, and goes to Years.
+@function col-width($val, $less: 0px) {
   @return by-width(
-    $val + ($table-min - $pic-col - $val-years - $val-rate - $val-rock) / 3,
-    ($table-wide - $pic-col) / 3,
+    $val - $less + math.div($table-min - $pic-col - $val-years - $val-rate - $val-rock, 3),
+    math.div($table-wide - $pic-col, 3),
     $table-min
   );
 }
@@ -163,6 +169,7 @@ $sticky-z: 2;
 // The containing block of the prompt, so the prompt moves down with the grid if the title band
 // grows (a user stylesheet can make the legend wrap).
 .collapse-compare-grid {
+  container: compare-grid / inline-size;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -177,11 +184,37 @@ $sticky-z: 2;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  min-width: calc(#{$table-min + tokens.$border-strong-width} + var(--scrollbar, 0px));
+  min-width: calc(#{$table-min + tokens.$border-strong-width} + var(--gutter, 0px));
 
   &:first-child {
     border-left: 0;
-    min-width: calc(#{$table-min} + var(--scrollbar, 0px));
+    min-width: calc(#{$table-min} + var(--gutter, 0px));
+  }
+}
+
+// While any column scrolls, all four keep room for a scrollbar (see `CompareTrials`).
+.collapse-compare-grid.cmp-gutter {
+  --gutter: var(--scrollbar, 0px);
+
+  .collapse-compare-rows {
+    scrollbar-gutter: stable;
+  }
+}
+
+// The leading zero of a rate under 1 (see `RateText`). With 17px of scrollbar room in each column,
+// "200,000" no longer fits beside granite dry's "0.06" once the grid is narrower than about 780px.
+// 800px, the prototype's limit, leaves some margin above that. Below it, the zero is hidden, but
+// not from screen readers, and the Rate column gives half the zero's width to Years. The other half
+// keeps ".06" inside its cell: text wider than its cell runs out on the right, onto the Rock value.
+@container compare-grid (max-width: 800px) {
+  .collapse-compare-grid.cmp-gutter {
+    .collapse-lead-zero {
+      @include mixins.visually-hidden;
+    }
+
+    col.cmp-rate {
+      width: col-width($val-rate, math.div($lead-zero, 2));
+    }
   }
 }
 
@@ -282,29 +315,23 @@ $sticky-z: 2;
     width: col-width($val-rock);
   }
 
-  th {
+  // Sticky as one row, with one fill, rather than cell by cell: a heading that reaches past its
+  // column (Rate both ways at narrow widths, Rock left, Years over the thumbnail) is then never
+  // covered by a neighbor's fill.
+  thead {
     background: theme.$surface;
+    position: sticky;
+    top: 0;
+    z-index: $sticky-z;
+  }
+
+  th {
     box-shadow: inset 0 -1.5px 0 theme.$border;
     color: theme.$heading;
     font-weight: 500;
     letter-spacing: 0.16px;
     line-height: 18px;
     padding: 0;
-    position: sticky;
-    top: 0;
-    z-index: $sticky-z;
-
-    // Each sticky cell paints as its own layer, so a heading that reaches past its column must be
-    // above the neighbor it reaches into, or that neighbor's opaque fill covers it. Rate reaches
-    // both ways at narrow widths, so it goes on top; Years reaches over the thumbnail column.
-    &:nth-child(2),
-    &:nth-child(4) {
-      z-index: $sticky-z + 1;
-    }
-
-    &:nth-child(3) {
-      z-index: $sticky-z + 2;
-    }
   }
 
   .collapse-th-sort {

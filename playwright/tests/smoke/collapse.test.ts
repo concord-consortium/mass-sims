@@ -97,7 +97,7 @@ test("Data table: Sample adds a selected row with the model's numbers", async ()
   const roof = roofAt(TRIAL_CONDITIONS.A, 200000).toLocaleString("en-US");
   await expect(collapse.sampleRow(200000)).toHaveAttribute(
     "aria-label",
-    new RegExp(`rock above cave ${roof} mm$`),
+    new RegExp(`weathered rock ${roof} mm$`),
   );
   await expect(collapse.sampleRow(200000)).toHaveAttribute("aria-current", "true");
   await expect(collapse.promptPill).toHaveCount(0);

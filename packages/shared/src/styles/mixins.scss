@@ -21,3 +21,24 @@
       (var(--trial-card-height, #{tokens.$trial-card-height}) + #{tokens.$column-gap}) - 2px
   );
 }
+
+// Hidden on screen but still read by screen readers: the `.sr-only` class's rules. Use the class in
+// markup; use this mixin where the hiding depends on CSS alone, such as a container query or a
+// third-party element you can't add a class to.
+//
+// `overflow: clip`, not `hidden`. Both hide the element's text in the same way. But the dev-only
+// `/__preview` page warns about every element with `overflow: hidden` whose text is wider than the
+// element, and a 1px element always is. With `hidden`, each element hidden this way would add a
+// false warning, and real warnings would be harder to see.
+@mixin visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: clip;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

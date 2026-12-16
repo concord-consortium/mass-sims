@@ -10,7 +10,7 @@ export const TABLE_COLS: readonly Column[] = [
   { srOnly: "Cave" },
   { l1: "Years before", l2: "collapse (yr)", key: "years" },
   { l1: "Erosion rate", l2: "(mm/1,000 yr)", key: "rate" },
-  { l1: "Rock above", l2: "cave (mm)", key: "roof" },
+  { l1: "Weathered", l2: "rock (mm)", key: "roof" },
   { srOnly: "Delete row" },
 ];
 

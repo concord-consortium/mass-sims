@@ -37,7 +37,7 @@ describe("CompareTrials", () => {
     expect(view.getByRole("heading", { level: 2, name: "Compare Trials" })).toBeInTheDocument();
     expect(dialog).toHaveTextContent(
       "Years = Years before collapse (yr) | Rate = Erosion rate (mm/1,000 yr) | " +
-        "Rock = Rock above cave (mm)",
+        "Rock = Weathered rock (mm)",
     );
     expect(document.activeElement).toBe(
       view.getByRole("button", { name: "Close the trial comparison" }),

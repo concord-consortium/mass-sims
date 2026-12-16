@@ -25,7 +25,7 @@ A few non-barrel subpath exports exist for build/style wiring:
 | `@concord-consortium/mass-sims-shared/vitest-config` | `createSimVitestConfig` |
 | `@concord-consortium/mass-sims-shared/styles/global.scss` | the runtime `:root` custom-property stylesheet — import once per sim entry |
 | `@concord-consortium/mass-sims-shared/styles/tokens.scss` | design tokens, for `@use` inside a component's SCSS |
-| `@concord-consortium/mass-sims-shared/styles/mixins.scss` | shared SCSS mixins, for `@use` |
+| `@concord-consortium/mass-sims-shared/styles/mixins.scss` | shared SCSS mixins, for `@use`: `trial-reset-position`, and `visually-hidden` (the `.sr-only` rules, for hiding that CSS decides) |
 
 > **Shared controls policy.** Every interactive control below is a thin wrapper around a
 > `react-aria-components` primitive that (1) applies our tokens/SCSS, (2) auto-emits a log event via

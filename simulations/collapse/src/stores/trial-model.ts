@@ -51,7 +51,7 @@ export const TrialModel = types
     get averageRate(): number | null {
       return mean(self.samples.map((s) => s.rate));
     },
-    /** The mean rock above the cave, or `null` when the trial has no samples. */
+    /** The mean weathered rock (it grows over time for granite), or `null` when the trial has no samples. */
     get averageRoof(): number | null {
       return mean(self.samples.map((s) => s.roof));
     },

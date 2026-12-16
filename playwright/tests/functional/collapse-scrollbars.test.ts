@@ -8,6 +8,13 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 let collapse: CollapsePage;
 
+/** The room a Compare column keeps for its scrollbar, in px. */
+const gutter = (letter: string) =>
+  collapse
+    .compareColumn(letter)
+    .locator(".collapse-compare-rows")
+    .evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth);
+
 test.beforeEach(async ({ page }) => {
   collapse = new CollapsePage(page);
   await collapse.goto();
@@ -19,15 +26,32 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("Compare Trials: a column with a scrollbar fits its values without a sideways scroll", async () => {
+test("Compare Trials: while a column scrolls, every column keeps scrollbar room, hides the leading zero, and fits its values", async () => {
   test.skip(!test.info().project.name.endsWith("-767"), "checked at the narrowest width");
   await collapse.selectTrial("B");
   for (const years of [200000, 150000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 0]) {
     await collapse.sampleAt(years);
   }
+  // Granite dry, the only trial with a rate under 1 (up to "0.06").
+  await collapse.selectTrial("C");
+  for (const years of [200000, 0]) {
+    await collapse.sampleAt(years);
+  }
   await collapse.compareButton.click();
-  const scroller = collapse.compareColumn("B").locator(".collapse-compare-rows");
-  expect(await scroller.evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth)).toBe(17);
+  // B scrolls, and every column keeps the scrollbar's room, even A's, which has no samples.
+  expect(await gutter("B")).toBe(17);
+  expect(await gutter("A")).toBe(17);
+  // C's leading zeros are hidden on screen, in the rows and the average. The row label keeps them.
+  const zeroWidths = await collapse
+    .compareColumn("C")
+    .locator(".collapse-lead-zero")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  expect(zeroWidths).toHaveLength(3);
+  for (const w of zeroWidths) expect(w).toBeLessThanOrEqual(1);
+  await expect(collapse.compareRows("C").first()).toHaveAttribute(
+    "aria-label",
+    /erosion rate 0\.0\d mm per 1,000 years/,
+  );
   const { checked, clipped } = await collapse.compareClippedCells();
   expect(checked).toBeGreaterThan(0);
   expect(clipped).toEqual([]);
@@ -35,4 +59,21 @@ test("Compare Trials: a column with a scrollbar fits its values without a sidewa
   expect(overflow).toBe(0);
   // Column B's table is the narrowest the view allows, which the hidden-scrollbar tests never reach.
   await expect.poll(() => collapse.compareHeadingMisses()).toEqual([]);
+});
+
+test("Compare Trials: while no column scrolls, no column keeps scrollbar room or hides the leading zero", async () => {
+  test.skip(!test.info().project.name.endsWith("-767"), "checked at the narrowest width");
+  await collapse.selectTrial("C");
+  for (const years of [200000, 0]) {
+    await collapse.sampleAt(years);
+  }
+  await collapse.compareButton.click();
+  await expect(collapse.compareGrid).not.toHaveClass(/cmp-gutter/);
+  expect(await gutter("C")).toBe(0);
+  const zeroWidths = await collapse
+    .compareColumn("C")
+    .locator(".collapse-lead-zero")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  expect(zeroWidths).toHaveLength(3);
+  for (const w of zeroWidths) expect(w).toBeGreaterThan(1);
 });

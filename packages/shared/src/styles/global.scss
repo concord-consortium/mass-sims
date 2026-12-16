@@ -12,6 +12,7 @@
 // compiled SCSS modules in the final bundle.
 // =============================================================================
 
+@use "mixins";
 @use "tokens";
 
 // =============================================================================
@@ -45,16 +46,7 @@ body {
 // Visually hidden but exposed to assistive tech. Use for screen-reader-only text
 // and visually-hidden live regions (pair with aria-live for announcements).
 .sr-only {
-  border: 0;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  height: 1px;
-  margin: -1px;
-  overflow: clip;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include mixins.visually-hidden;
 }
 
 // Keyboard-scrollable regions. A `.scroll-region` element (made focusable only while it

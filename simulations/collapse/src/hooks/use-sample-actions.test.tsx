@@ -47,14 +47,14 @@ describe("useSampleActions.takeSample", () => {
       trial: "B",
       id: 1,
       years: 200000,
-      rate: 30,
-      roof: 8800,
+      rate: 55,
+      roof: 12000,
       collapsed: false,
       sampleCount: 1,
     });
     expect(announce).toHaveBeenCalledWith(
-      "Sampled 200,000 years before collapse. Erosion rate 30 millimeters per 1,000 years, " +
-        "rock above the cave 8,800 millimeters. Trial B now has 1 sample.",
+      "Sampled 200,000 years before collapse. Erosion rate 55 millimeters per 1,000 years, " +
+        "weathered rock 12,000 millimeters. Trial B now has 1 sample.",
     );
   });
 
@@ -65,7 +65,7 @@ describe("useSampleActions.takeSample", () => {
     act(() => result.current.takeSample());
     act(() => result.current.takeSample());
     const payload = logEvent.mock.calls[1][1];
-    expect(payload.rate).toBeCloseTo(34.5, 10);
+    expect(payload.rate).toBeCloseTo(63.25, 10);
     expect(payload.roof).toBe(0);
     expect(payload.collapsed).toBe(true);
     expect(payload.sampleCount).toBe(2);
@@ -73,8 +73,8 @@ describe("useSampleActions.takeSample", () => {
     expect(logEvent.mock.calls[0][1].id).toBe(1);
     expect(payload.id).toBe(2);
     expect(announce).toHaveBeenLastCalledWith(
-      "Sampled 0 years before collapse. Erosion rate 35 millimeters per 1,000 years, " +
-        "rock above the cave 0 millimeters. Trial B now has 2 samples.",
+      "Sampled 0 years before collapse. Erosion rate 63 millimeters per 1,000 years, " +
+        "weathered rock 0 millimeters. Trial B now has 2 samples.",
     );
   });
 });
@@ -222,6 +222,6 @@ describe("useSampleActions.cycleSort", () => {
     act(() => result.current.cycleSort("years"));
     expect(announce).toHaveBeenLastCalledWith("Sorted by Years before collapse, lowest first.");
     act(() => result.current.cycleSort("roof"));
-    expect(announce).toHaveBeenLastCalledWith("Sorted by Rock above cave, lowest first.");
+    expect(announce).toHaveBeenLastCalledWith("Sorted by Weathered rock, lowest first.");
   });
 });

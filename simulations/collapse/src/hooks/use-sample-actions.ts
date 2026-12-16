@@ -1,5 +1,5 @@
 import { useAnnounce, useLogEvent } from "@concord-consortium/mass-sims-shared";
-import { formatWhole, isCollapsed } from "../model/erosion";
+import { formatRate, formatWhole, isCollapsed } from "../model/erosion";
 import type { SortKey } from "../model/types";
 import { useStores } from "../stores/root-store";
 
@@ -7,7 +7,7 @@ import { useStores } from "../stores/root-store";
 export const SORT_NAMES: Record<SortKey, string> = {
   years: "Years before collapse",
   rate: "Erosion rate",
-  roof: "Rock above cave",
+  roof: "Weathered rock",
 };
 
 const samplesWord = (n: number) => (n === 1 ? "sample" : "samples");
@@ -37,8 +37,8 @@ export function useSampleActions() {
       sampleCount,
     });
     announce(
-      `Sampled ${formatWhole(years)} years before collapse. Erosion rate ${formatWhole(rate)} ` +
-        `millimeters per 1,000 years, rock above the cave ${formatWhole(roof)} millimeters. ` +
+      `Sampled ${formatWhole(years)} years before collapse. Erosion rate ${formatRate(rate)} ` +
+        `millimeters per 1,000 years, weathered rock ${formatWhole(roof)} millimeters. ` +
         `Trial ${trial} now has ${sampleCount} ${samplesWord(sampleCount)}.`,
     );
   };
