@@ -154,6 +154,8 @@ export const CollapseFigure = observer(function CollapseFigure({
         }
         handle.current = h;
         setMounted(true);
+        // A retry after a failed load worked, so the button comes back.
+        setFailed(false);
         arrive.current(h);
       },
       () => {
@@ -162,6 +164,16 @@ export const CollapseFigure = observer(function CollapseFigure({
       },
     );
   }, [current]);
+
+  // Turning on reduced motion during a run that started by itself ends it at once. A run the
+  // student asked for with the button goes on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when `reduced` changes, by design.
+  useEffect(() => {
+    if (!reduced || phase !== "playing" || pressed.current || !handle.current) return;
+    handle.current.settle();
+    setPhase("done");
+    setGhost("none");
+  }, [reduced]);
 
   // After a press, focus goes back to the button when the run ends, if it isn't somewhere else.
   useEffect(() => {

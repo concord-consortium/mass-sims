@@ -6,16 +6,33 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   announce: vi.fn(),
   log: vi.fn(),
-  reduced: { value: false },
+  reduced: { value: false, listeners: new Set<() => void>() },
   mount: vi.fn(),
   frames: null as null | Promise<{ year0: string; year10: string }>,
   resolveFrames: null as null | ((v: { year0: string; year10: string }) => void),
+  rejectFrames: null as null | ((e: Error) => void),
 }));
-vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@concord-consortium/mass-sims-shared")>()),
-  useAnnounce: () => mocks.announce,
-  useReducedMotion: () => mocks.reduced.value,
-}));
+// Like the real hook, the mocked setting re-renders its users when it changes (see setReduced).
+vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (cb: () => void) => {
+    mocks.reduced.listeners.add(cb);
+    return () => mocks.reduced.listeners.delete(cb);
+  };
+  return {
+    ...(await importOriginal<typeof import("@concord-consortium/mass-sims-shared")>()),
+    useAnnounce: () => mocks.announce,
+    useReducedMotion: () => useSyncExternalStore(subscribe, () => mocks.reduced.value),
+  };
+});
+
+/** Changes the reduced-motion setting, as the OS setting changing mid-session would. */
+function setReduced(value: boolean) {
+  act(() => {
+    mocks.reduced.value = value;
+    for (const cb of mocks.reduced.listeners) cb();
+  });
+}
 vi.mock("@concord-consortium/lara-interactive-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@concord-consortium/lara-interactive-api")>()),
   log: mocks.log,
@@ -24,8 +41,9 @@ vi.mock("../../collapse-animation/engine", () => ({ mountCollapse: mocks.mount }
 // Like the real loader, one promise, shared by every caller.
 vi.mock("./collapse-frames", () => ({
   loadCollapseFrames: () => {
-    mocks.frames ??= new Promise((resolve) => {
+    mocks.frames ??= new Promise((resolve, reject) => {
       mocks.resolveFrames = resolve;
+      mocks.rejectFrames = reject;
     });
     return mocks.frames;
   },
@@ -239,6 +257,57 @@ describe("the collapse in the Cross Section", () => {
     finish();
     expect(box(region)).not.toHaveClass("is-playing");
     expect(replay(region)).toHaveAccessibleName("Replay the collapse");
+  });
+
+  it("brings the button back when a retry after a failed load works", async () => {
+    const { handle, finish } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    const id = store.selectedSample?.id ?? null;
+    // The real loader forgets a failed load, so the next arrival loads again.
+    await act(async () => {
+      const failed = mocks.frames;
+      mocks.frames = null;
+      mocks.rejectFrames?.(new Error("offline"));
+      await failed?.catch(() => {});
+    });
+    expect(replay(region)).toBeNull();
+
+    sample(store, "B", 200000);
+    act(() => store.ui.selectSample("B", id));
+    await loadFrames();
+    expect(handle.play).toHaveBeenCalledTimes(1);
+    finish();
+    expect(replay(region)).toHaveAccessibleName("Replay the collapse");
+  });
+
+  it("turning on reduced motion ends a run that started by itself", async () => {
+    const { handle } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    await loadFrames();
+    expect(handle.play).toHaveBeenCalledTimes(1);
+
+    setReduced(true);
+    expect(handle.settle).toHaveBeenCalledTimes(1);
+    expect(box(region)).not.toHaveClass("is-playing");
+    expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
+    // Settling says nothing: nothing played to its end.
+    expect(mocks.announce).not.toHaveBeenCalled();
+  });
+
+  it("a run the student asked for goes on when reduced motion is turned on", async () => {
+    const { handle, finish } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    await loadFrames();
+    finish();
+    fireEvent.click(replay(region));
+    expect(handle.play).toHaveBeenCalledTimes(2);
+
+    setReduced(true);
+    expect(handle.settle).not.toHaveBeenCalled();
+    expect(box(region)).toHaveClass("is-playing");
   });
 
   it("doesn't mount when the student has moved on before the frames arrive", async () => {

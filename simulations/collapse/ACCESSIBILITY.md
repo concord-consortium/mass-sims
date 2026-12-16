@@ -122,7 +122,8 @@ measures the weathered rock.
   and that it is over.
 - **Reduced motion.** Nothing plays by itself, and there is no fading ruler: the panel shows the
   collapsed picture and text at once. The button plays the collapse, because the student asked for
-  it.
+  it. Turning reduced motion on during a run that started by itself ends that run at once, with no
+  announcement; a run the student started with the button keeps playing.
 - **Coming back.** Re-sorting the table or opening Compare Trials does not replay the collapse. If
   the panel is drawn again while the same sample stays selected, it shows the end pose. Selecting
   another row and coming back plays it again.
