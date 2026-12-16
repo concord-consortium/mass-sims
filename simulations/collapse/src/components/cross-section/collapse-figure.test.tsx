@@ -205,6 +205,42 @@ describe("the collapse in the Cross Section", () => {
     expect(figure(region)).toHaveAttribute("aria-label", REST_LABEL);
   });
 
+  // In the two tests below, the other sample's drawing never loads in jsdom, so the collapse's
+  // picture stays mounted while the student is away, as it does while a slow drawing loads.
+  it("mounts and plays when the student comes back after the frames arrived while away", async () => {
+    const { handle } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    const id = store.selectedSample?.id ?? null;
+    sample(store, "B", 200000);
+    await loadFrames();
+    expect(mocks.mount).not.toHaveBeenCalled();
+
+    act(() => store.ui.selectSample("B", id));
+    await act(async () => {});
+    expect(mocks.mount).toHaveBeenCalledTimes(1);
+    expect(handle.play).toHaveBeenCalledTimes(1);
+    expect(box(region)).toHaveClass("is-playing");
+  });
+
+  it("plays again when the student comes back during a run", async () => {
+    const { handle, finish } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    const id = store.selectedSample?.id ?? null;
+    await loadFrames();
+    expect(handle.play).toHaveBeenCalledTimes(1);
+
+    sample(store, "B", 200000);
+    expect(handle.stop).toHaveBeenCalled();
+    act(() => store.ui.selectSample("B", id));
+    expect(mocks.mount).toHaveBeenCalledTimes(1);
+    expect(handle.play).toHaveBeenCalledTimes(2);
+    finish();
+    expect(box(region)).not.toHaveClass("is-playing");
+    expect(replay(region)).toHaveAccessibleName("Replay the collapse");
+  });
+
   it("doesn't mount when the student has moved on before the frames arrive", async () => {
     fakeEngine();
     const { store } = setup();

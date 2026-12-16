@@ -46,7 +46,7 @@ export const CollapseFigure = observer(function CollapseFigure({
 }: CollapseFigureProps) {
   const store = useStores();
   const announce = useAnnounce();
-  // Decided once, on arrival.
+  // Decided once, at mount: what shows before the engine is mounted.
   const [startSettled] = useState(() => reduced || store.ui.collapsePlayed === sampleKey);
   const [buttonName] = useState(() => (reduced ? "Play the collapse" : "Replay the collapse"));
   const [phase, setPhase] = useState<"start" | "playing" | "done">(startSettled ? "done" : "start");
@@ -85,51 +85,82 @@ export const CollapseFigure = observer(function CollapseFigure({
     announce(COLLAPSE_SAID);
   };
 
-  // Load the frames and mount the engine, once per sample.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per mount, by design.
+  /**
+   * Arriving at the sample, with the engine mounted: play, or show the end pose under reduced
+   * motion or when this sample has already played since it was selected.
+   */
+  const arrive = useRef((_h: CollapseHandle) => {});
+  arrive.current = (h) => {
+    if (playWhenMounted.current) {
+      playWhenMounted.current = false;
+      play(h);
+    } else if (reduced || store.ui.collapsePlayed === sampleKey) {
+      h.settle();
+      setPhase("done");
+      setGhost("none");
+    } else {
+      store.ui.setCollapsePlayed(sampleKey);
+      play(h);
+    }
+  };
+
+  const fail = () => {
+    setFailed(true);
+    setPhase("done");
+    setGhost("none");
+  };
+
+  /** Whether the frames are loading now, so a second arrival doesn't start a second load. */
+  const loading = useRef(false);
+  const unmounted = useRef(false);
   useEffect(() => {
-    let cancelled = false;
-    loadCollapseFrames().then(
-      ({ year0, year10 }) => {
-        const box = liveRef.current;
-        // A late load: the student has moved on, so don't mount or play.
-        if (cancelled || !box || !isCurrent()) return;
-        box.innerHTML = year0;
-        const svg = box.querySelector("svg");
-        const h = svg && mountCollapse(svg, year10, { onFinished: () => onFinished.current() });
-        if (!h) {
-          box.innerHTML = "";
-          setFailed(true);
-          setPhase("done");
-          setGhost("none");
-          return;
-        }
-        handle.current = h;
-        setMounted(true);
-        if (playWhenMounted.current) play(h);
-        else if (startSettled) h.settle();
-        else {
-          store.ui.setCollapsePlayed(sampleKey);
-          play(h);
-        }
-      },
-      () => {
-        if (cancelled) return;
-        setFailed(true);
-        setPhase("done");
-        setGhost("none");
-      },
-    );
+    unmounted.current = false;
     return () => {
-      cancelled = true;
+      unmounted.current = true;
       handle.current?.stop();
       handle.current = null;
     };
   }, []);
 
-  // Leaving the sample stops the run at once, even while the next picture is still loading.
+  // Each time the sample becomes current (at mount, and when the student comes back while this
+  // picture is still showing): mount the engine if it isn't yet, then arrive. Leaving stops the
+  // run at once, even while the next picture is still loading.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when `current` changes, by design.
   useEffect(() => {
-    if (!current) handle.current?.stop();
+    if (!current) {
+      handle.current?.stop();
+      return;
+    }
+    if (handle.current) {
+      arrive.current(handle.current);
+      return;
+    }
+    if (loading.current) return;
+    loading.current = true;
+    loadCollapseFrames().then(
+      ({ year0, year10 }) => {
+        loading.current = false;
+        const box = liveRef.current;
+        if (unmounted.current || !box || handle.current) return;
+        // A late load: the student has moved on. This effect tries again if they come back.
+        if (!isCurrent()) return;
+        box.innerHTML = year0;
+        const svg = box.querySelector("svg");
+        const h = svg && mountCollapse(svg, year10, { onFinished: () => onFinished.current() });
+        if (!h) {
+          box.innerHTML = "";
+          fail();
+          return;
+        }
+        handle.current = h;
+        setMounted(true);
+        arrive.current(h);
+      },
+      () => {
+        loading.current = false;
+        if (!unmounted.current) fail();
+      },
+    );
   }, [current]);
 
   // After a press, focus goes back to the button when the run ends, if it isn't somewhere else.
