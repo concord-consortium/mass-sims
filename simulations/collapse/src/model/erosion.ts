@@ -30,9 +30,9 @@ export const EROSION_START_YEARS = 200000;
  * wet limestone erodes 11 by year 0.
  *
  * The sheet differs from this model in four ways. All four are on purpose; don't "fix" them:
- * 1. The sheet's granite columns are in metres, though headed "(mm)": they read 12 → 12.4 (wet) and
- *    12 → 12.01 (dry). Here they are × 1,000: 12,000 → 12,400 mm and 12,000 → 12,010 mm (Michael,
- *    2026-12-10). The sheet's note "Granite is .4mm deeper" means 0.4 m.
+ * 1. The sheet's granite columns are in meters, though headed "(mm)": they read 12 → 12.4 (wet) and
+ *    12 → 12.01 (dry). Here they are × 1,000: 12,000 → 12,400 mm and 12,000 → 12,010 mm. The
+ *    sheet's note "Granite is .4mm deeper" means 0.4 m.
  * 2. The sheet shows wet limestone at year 0 as 1,000. Here it is 0, because `roofAt` reports 0
  *    once the roof has failed (see `CAVE_ROOF_FAIL`).
  * 3. A side note in the sheet says "remaining on collapse 2 m". The sheet's own table and its

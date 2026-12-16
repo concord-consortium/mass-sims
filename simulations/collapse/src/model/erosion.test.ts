@@ -19,9 +19,8 @@ const graniteDry = { rock: "Granite", moisture: "Dry" } as const;
 /**
  * Weathered rock in mm, typed in from the "Data outputs per outcome" table of content design's
  * "Collapse Outcomes Table" sheet. Not computed with the model's formula, so a mistake in both
- * can't pass. Two changes from the sheet: granite is × 1,000 (the sheet's granite is in metres),
- * and wet limestone at year 0 is 0 (the sim reports 0 once collapsed; the sheet shows 1,000). The
- * sheet's 5-year row is left out: it is not a timeline stop.
+ * can't pass. Where it differs from the sheet, it follows the model; see `CAVE_ROOF_START` in
+ * `erosion.ts`.
  *
  * Columns: years, limestone wet, limestone dry, granite wet, granite dry.
  */
