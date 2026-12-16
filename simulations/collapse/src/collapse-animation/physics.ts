@@ -994,6 +994,8 @@ function knock(S: State) {
           a.dropPY = cpy;
         }
       }
+      // As in the prototype, the bounce below still runs after the left car's first hit: it jumps
+      // about 0.8 units sideways for one step, then stops.
       if (!waiting && vn < SETTLE && (!a.calm || Math.sqrt(a.vx * a.vx + a.vy * a.vy) < SETTLE_V)) {
         // Slow enough to stop on what it touched.
         const ks = restSup(S, a, a.cx + a.x);
@@ -1053,12 +1055,14 @@ export function calm(S: State) {
       }
       b.y = b.supY - lowOf(b) - b.cy;
     }
+    // After b.y is set, as in the prototype. Safe: only the cars align, and both are laid by now.
     if (b.align && !b.laid && Math.abs(b.aRest - b.a) < 70) b.a = b.aRest;
   }
 }
 
 /** Whether anything is still moving: a body, a grain or a dust circle. */
 export function moving(S: State) {
+  // As in the prototype, pending sinks aren't checked: none is left when stepping stops.
   for (const b of S.bodies) {
     const d = Math.abs(b.aRest - b.a);
     if (
