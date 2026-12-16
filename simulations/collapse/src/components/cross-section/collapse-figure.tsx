@@ -231,7 +231,9 @@ export const CollapseFigure = observer(function CollapseFigure({
         </div>
         <Caption years={years} />
       </div>
-      {!failed && (
+      {/* Only while this sample is selected: after leaving, the picture can stay a moment while
+          the next drawing loads, and a press then would replay a sample that isn't selected. */}
+      {!failed && current && (
         <Button
           className="collapse-control-button collapse-pic-replay"
           aria-label={buttonName}

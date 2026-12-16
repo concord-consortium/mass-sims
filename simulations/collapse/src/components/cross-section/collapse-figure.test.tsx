@@ -362,6 +362,24 @@ describe("the collapse in the Cross Section", () => {
     expect(replay(region)).not.toHaveFocus();
   });
 
+  it("hides Replay while another row is selected and its drawing loads", async () => {
+    const { finish } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    const id = store.selectedSample?.id ?? null;
+    await loadFrames();
+    finish();
+    expect(replay(region)).not.toBeNull();
+
+    sample(store, "B", 200000);
+    // The old picture is still showing, but its button is gone.
+    expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
+    expect(replay(region)).toBeNull();
+
+    act(() => store.ui.selectSample("B", id));
+    expect(replay(region)).not.toBeNull();
+  });
+
   it("doesn't mount when the student has moved on before the frames arrive", async () => {
     fakeEngine();
     const { store } = setup();
