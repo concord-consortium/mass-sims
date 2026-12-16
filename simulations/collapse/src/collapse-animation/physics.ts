@@ -80,7 +80,6 @@ import {
   SETTLE,
   SETTLE_V,
   SINK_V,
-  SLAB_SLIDE,
   SLIDE,
   SOIL_BACK_Y,
   STEP,
@@ -651,7 +650,8 @@ function step(b: Body, t: number, S: State) {
   const hx = sideOf(b) * (b.ease ? CAR_WALL : 1);
   const L = w[0] + hx;
   const R = w[1] - hx;
-  // The falling right car and the floor slabs are eased back inside (see `contain`).
+  // No wall correction for the floor slabs, or for the right car while it falls (both as in the
+  // prototype). Of the rest, only the right car is eased back inside, by CONTAIN_STEP a step.
   const freeCar = carFalling(b) || !!b.floorPiece;
   if (!b.car && (X < L || X > R)) {
     // A stone that leaves the wall and comes back can puff again.
@@ -663,8 +663,8 @@ function step(b: Body, t: number, S: State) {
   }
   if (!freeCar && X < L) {
     wallDust(S, b, w[0] + DUST_WALL_X, Y);
-    if (b.ease || b.floorPiece) {
-      b.x += Math.min(L - X, b.floorPiece ? SLAB_SLIDE : CONTAIN_STEP);
+    if (b.ease) {
+      b.x += Math.min(L - X, CONTAIN_STEP);
       b.vx = Math.abs(b.vx) * WALL_E;
       b.vy *= 0.98;
     } else {
@@ -677,8 +677,8 @@ function step(b: Body, t: number, S: State) {
     }
   } else if (!freeCar && X > R) {
     wallDust(S, b, w[1] - DUST_WALL_X, Y);
-    if (b.ease || b.floorPiece) {
-      b.x -= Math.min(X - R, b.floorPiece ? SLAB_SLIDE : CONTAIN_STEP);
+    if (b.ease) {
+      b.x -= Math.min(X - R, CONTAIN_STEP);
       b.vx = -Math.abs(b.vx) * WALL_E;
       b.vy *= 0.98;
     } else {

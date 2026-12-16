@@ -140,9 +140,8 @@ export const STONE_LAG = 0.08;
 
 // ---- walls -----------------------------------------------------------------------------------
 
-/** The most a car is pushed off a wall in one frame, and a slab's own (larger) rate. */
+/** The most the right car is pushed off a wall in one step. */
 export const CONTAIN_STEP = 0.6;
-export const SLAB_SLIDE = 0.12;
 /** How much of its box a car offers to the walls. */
 export const CAR_WALL = 0.7;
 /** How fast a car slides out from under the lip. */
