@@ -37,8 +37,8 @@ $table-narrow: 184.25px;
 $table-wide: 253.5px;
 // The narrowest table: the one at 767 with a 17px scrollbar. Below it the grid scrolls sideways:
 // four trials side by side is the point of the view. While any column scrolls, every column also
-// keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`). This width only fits
-// "200,000" beside "0.06" with the leading zero hidden.
+// keeps room for a scrollbar, `--scrollbar` wide (see `CompareTrials`). This width needs the
+// leading zero hidden (see `.collapse-lead-zero`).
 $table-min: 167px;
 $sticky-z: 2;
 
@@ -201,10 +201,11 @@ $sticky-z: 2;
   }
 }
 
-// With that room taken from a grid 800px wide or less, Years is too narrow for "200,000" beside
-// granite dry's "0.06". The zero is hidden there, but not from screen readers, and the Rate column
-// gives half its width to Years. The other half keeps ".06" inside its cell: text wider than its
-// cell runs out on the right, onto the Rock value. The 800px is the prototype's rule.
+// The leading zero of a rate under 1 (see `RateText`). With 17px of scrollbar room in each column,
+// "200,000" no longer fits beside granite dry's "0.06" once the grid is narrower than about 780px.
+// 800px, the prototype's limit, leaves some margin above that. Below it, the zero is hidden, but
+// not from screen readers, and the Rate column gives half the zero's width to Years. The other half
+// keeps ".06" inside its cell: text wider than its cell runs out on the right, onto the Rock value.
 @container compare-grid (max-width: 800px) {
   .collapse-compare-grid.cmp-gutter {
     .collapse-lead-zero {
