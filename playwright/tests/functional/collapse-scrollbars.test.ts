@@ -8,6 +8,13 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 let collapse: CollapsePage;
 
+/** The room a Compare column keeps for its scrollbar, in px. */
+const gutter = (letter: string) =>
+  collapse
+    .compareColumn(letter)
+    .locator(".collapse-compare-rows")
+    .evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth);
+
 test.beforeEach(async ({ page }) => {
   collapse = new CollapsePage(page);
   await collapse.goto();
@@ -32,11 +39,6 @@ test("Compare Trials: while a column scrolls, every column keeps scrollbar room,
   }
   await collapse.compareButton.click();
   // B scrolls, and every column keeps the scrollbar's room, even A's, which has no samples.
-  const gutter = (letter: string) =>
-    collapse
-      .compareColumn(letter)
-      .locator(".collapse-compare-rows")
-      .evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth);
   expect(await gutter("B")).toBe(17);
   expect(await gutter("A")).toBe(17);
   // C's leading zeros are hidden on screen, in the rows and the average. The row label keeps them.
@@ -57,4 +59,21 @@ test("Compare Trials: while a column scrolls, every column keeps scrollbar room,
   expect(overflow).toBe(0);
   // Column B's table is the narrowest the view allows, which the hidden-scrollbar tests never reach.
   await expect.poll(() => collapse.compareHeadingMisses()).toEqual([]);
+});
+
+test("Compare Trials: while no column scrolls, no column keeps scrollbar room or hides the leading zero", async () => {
+  test.skip(!test.info().project.name.endsWith("-767"), "checked at the narrowest width");
+  await collapse.selectTrial("C");
+  for (const years of [200000, 0]) {
+    await collapse.sampleAt(years);
+  }
+  await collapse.compareButton.click();
+  await expect(collapse.compareGrid).not.toHaveClass(/cmp-gutter/);
+  expect(await gutter("C")).toBe(0);
+  const zeroWidths = await collapse
+    .compareColumn("C")
+    .locator(".collapse-lead-zero")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  expect(zeroWidths).toHaveLength(3);
+  for (const w of zeroWidths) expect(w).toBeGreaterThan(1);
 });
