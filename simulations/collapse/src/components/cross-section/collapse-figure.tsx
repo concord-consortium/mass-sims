@@ -131,6 +131,9 @@ export const CollapseFigure = observer(function CollapseFigure({
   useEffect(() => {
     if (!current) {
       handle.current?.stop();
+      // A run cut short by leaving never ends, so forget the press with it.
+      pressed.current = false;
+      playWhenMounted.current = false;
       return;
     }
     if (handle.current) {

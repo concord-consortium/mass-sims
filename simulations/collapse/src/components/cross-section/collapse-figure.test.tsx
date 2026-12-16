@@ -333,6 +333,35 @@ describe("the collapse in the Cross Section", () => {
     expect(box(region)).toHaveClass("is-playing");
   });
 
+  /** Plays automatically, then presses Replay and leaves during that run, then comes back. */
+  async function replayLeaveAndReturn() {
+    const engine = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    const id = store.selectedSample?.id ?? null;
+    await loadFrames();
+    engine.finish();
+    fireEvent.click(replay(region));
+    sample(store, "B", 200000);
+    act(() => store.ui.selectSample("B", id));
+    // The automatic play, the press, and the automatic play on coming back.
+    expect(engine.handle.play).toHaveBeenCalledTimes(3);
+    return { ...engine, region };
+  }
+
+  it("forgets a press cut short by leaving: reduced motion still ends the next run", async () => {
+    const { handle } = await replayLeaveAndReturn();
+    setReduced(true);
+    expect(handle.settle).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets a press cut short by leaving: the next run doesn't take focus", async () => {
+    const { finish, region } = await replayLeaveAndReturn();
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
+    finish();
+    expect(replay(region)).not.toHaveFocus();
+  });
+
   it("doesn't mount when the student has moved on before the frames arrive", async () => {
     fakeEngine();
     const { store } = setup();
