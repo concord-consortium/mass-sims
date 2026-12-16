@@ -136,12 +136,13 @@ export function mountCollapse(
   const S = build(svg, year10);
   if (!S) return null;
   const frames = options.frames ?? browserFrames;
-  let raf = 0;
+  // The pending frame's id, or null for none. Null, not 0: a FrameClock may return 0.
+  let raf: number | null = null;
 
   const stop = () => {
-    if (raf) {
+    if (raf !== null) {
       frames.cancel(raf);
-      raf = 0;
+      raf = null;
     }
   };
 
@@ -155,7 +156,7 @@ export function mountCollapse(
     const frame = (now: number) => {
       // The drawing was taken out of the page: there is nothing left to move.
       if (!svg.isConnected) {
-        raf = 0;
+        raf = null;
         return;
       }
       if (!last) last = now;
@@ -179,7 +180,7 @@ export function mountCollapse(
         // calm() here too, so a played run and a settle end on exactly the same pose.
         calm(S);
         draw(S);
-        raf = 0;
+        raf = null;
         options.onFinished?.();
       }
     };

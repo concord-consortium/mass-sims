@@ -213,6 +213,25 @@ describe("play", () => {
     // Two full runs of about 12 seconds of physics each take about 5 seconds in jsdom.
   }, 30_000);
 
+  it("stop() cancels the pending frame even when its id is 0", () => {
+    const pending = new Map<number, (now: number) => void>();
+    let nextId = 0;
+    const clock: FrameClock = {
+      request: (cb) => {
+        pending.set(nextId, cb);
+        return nextId++;
+      },
+      cancel: (id) => {
+        pending.delete(id);
+      },
+    };
+    const m = mountFresh(clock);
+    m.handle.play();
+    expect([...pending.keys()]).toEqual([0]);
+    m.handle.stop();
+    expect(pending.size).toBe(0);
+  });
+
   it("stop() ends a run without finishing it", () => {
     const f = fakeFrames();
     const m = mountFresh(f.clock);
