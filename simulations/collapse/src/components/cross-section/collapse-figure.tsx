@@ -91,15 +91,17 @@ export const CollapseFigure = observer(function CollapseFigure({
    */
   const arrive = useRef((_h: CollapseHandle) => {});
   arrive.current = (h) => {
+    const shownBefore = store.ui.collapsePlayed === sampleKey;
+    // Recorded on every arrival, played or settled, so a remount on this sample shows the end pose.
+    store.ui.setCollapsePlayed(sampleKey);
     if (playWhenMounted.current) {
       playWhenMounted.current = false;
       play(h);
-    } else if (reduced || store.ui.collapsePlayed === sampleKey) {
+    } else if (reduced || shownBefore) {
       h.settle();
       setPhase("done");
       setGhost("none");
     } else {
-      store.ui.setCollapsePlayed(sampleKey);
       play(h);
     }
   };

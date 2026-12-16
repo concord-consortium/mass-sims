@@ -12,8 +12,9 @@ import type { SortKey, SortState } from "../model/types";
  * `compareOpen` says whether the Compare Trials view is showing. `pinnedYear` is the year that view
  * highlights in every trial.
  *
- * `collapsePlayed` is the sample (as "B#7") whose collapse has played since it was selected, so the
- * Cross Section shows its end pose instead of playing it again if the panel is mounted again.
+ * `collapsePlayed` is the sample (as "B#7") whose collapse has been shown (played, or settled under
+ * reduced motion) since it was selected, so the Cross Section shows its end pose instead of playing
+ * it again if the panel is mounted again.
  *
  * All of these are `.volatile`, so they are not in snapshots: they are not saved, and restoring saved
  * state with `applySnapshot` does not reset them. A volatile value is observed by reference, so

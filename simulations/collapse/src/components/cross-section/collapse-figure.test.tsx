@@ -206,6 +206,29 @@ describe("the collapse in the Cross Section", () => {
     expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
   });
 
+  it("doesn't play on a remount after reduced motion is turned off", async () => {
+    mocks.reduced.value = true;
+    const first = fakeEngine();
+    const { store, view } = setup();
+    sample(store, "B", 0);
+    await loadFrames();
+    expect(first.handle.settle).toHaveBeenCalledTimes(1);
+    setReduced(false);
+    view.unmount();
+
+    const second = fakeEngine();
+    const again = render(
+      <RootStoreProvider store={store}>
+        <CrossSection />
+      </RootStoreProvider>,
+    );
+    await loadFrames();
+    expect(second.handle.settle).toHaveBeenCalledTimes(1);
+    expect(second.handle.play).not.toHaveBeenCalled();
+    const region = again.getByRole("region", { name: "Cross Section" });
+    expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
+  });
+
   it("plays again after leaving the sample and coming back", async () => {
     const { handle } = fakeEngine();
     const { store, region } = setup();
