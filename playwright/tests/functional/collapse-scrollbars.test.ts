@@ -19,13 +19,13 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("Compare Trials: a column with a scrollbar fits its values without a sideways scroll", async () => {
+test("Compare Trials: while a column scrolls, every column keeps scrollbar room, hides the leading zero, and fits its values", async () => {
   test.skip(!test.info().project.name.endsWith("-767"), "checked at the narrowest width");
   await collapse.selectTrial("B");
   for (const years of [200000, 150000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 0]) {
     await collapse.sampleAt(years);
   }
-  // Granite dry, the only trial with a rate under 1 ("0.06").
+  // Granite dry, the only trial with a rate under 1 (up to "0.06").
   await collapse.selectTrial("C");
   for (const years of [200000, 0]) {
     await collapse.sampleAt(years);

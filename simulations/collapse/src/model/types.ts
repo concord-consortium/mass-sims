@@ -6,7 +6,10 @@ export interface Sample {
   years: number;
   /** The reported erosion rate, mm / 1,000 yr (jittered). */
   rate: number;
-  /** The rock above the cave, mm (deterministic). Shown to students as "weathered rock". */
+  /**
+   * Shown to students as "weathered rock", in mm, with no random scatter. For limestone it's the
+   * rock left above the cave; for granite it's the depth of the weathered layer.
+   */
   roof: number;
 }
 

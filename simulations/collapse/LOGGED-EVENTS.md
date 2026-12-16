@@ -70,8 +70,8 @@ transports silently no-op when unavailable. Event names are snake_case; payloads
   weathered rock in mm (the column students see as "Weathered rock"). For limestone it is the rock
   left above the cave, which shrinks toward year 0, or 0 once the roof has collapsed. For granite
   it is the depth of the weathered layer, which grows toward year 0. Both are logged unrounded; the
-  table shows them rounded (a rate under 1 to 2 decimals). `collapsed` is `true` once the roof has collapsed. `sampleCount` is the
-  trial's number of samples after this one.
+  table shows them rounded (a rate under 1 to 2 decimals). `collapsed` is `true` once the roof has
+  collapsed. `sampleCount` is the trial's number of samples after this one.
 - `sample_selected`: `selected` is `true` when the row became selected and `false` when the
   selected row was pressed again to deselect it. `years` is that row's year either way. Taking a
   sample also selects the new row, but logs only `sample_taken`.
