@@ -23,14 +23,17 @@ function build() {
   return { svg, blocks, plan, pieces };
 }
 
-describe("the falling blocks", () => {
+/** Each build makes the 16,000-element drawing in jsdom, which takes several seconds on CI. */
+const BUILD_TIMEOUT = 30_000;
+
+describe("the falling blocks", { timeout: BUILD_TIMEOUT }, () => {
   it("finds the 32 roof blocks that year 10 draws and year 0 doesn't", () => {
     expect(build().blocks).toHaveLength(32);
   });
 });
 
 // The engine's tests check the built drawing against the prototype's (see engine.test.ts).
-describe("buildPieces", () => {
+describe("buildPieces", { timeout: BUILD_TIMEOUT }, () => {
   it("builds 32 blocks, 9 slabs and 2 cars", () => {
     const { bodies } = build().pieces;
     expect(bodies).toHaveLength(43);

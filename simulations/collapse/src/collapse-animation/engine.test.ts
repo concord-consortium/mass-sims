@@ -117,7 +117,13 @@ function fakeFrames() {
   return { clock, runFrames, pending: () => queue.length };
 }
 
-describe("mountCollapse", () => {
+/**
+ * Each mount builds the 16,000-element drawing in jsdom, which takes several seconds on CI (about
+ * 0.2 s on a fast laptop), so these tests have more than Vitest's default 5 s.
+ */
+const MOUNT_TIMEOUT = 30_000;
+
+describe("mountCollapse", { timeout: MOUNT_TIMEOUT }, () => {
   it("lays year 10's pieces over year 0, exactly as the prototype does", () => {
     const { svg } = mountFresh();
     expect(firstDifference(svg.outerHTML, mounted)).toBeNull();
@@ -162,7 +168,7 @@ describe("mountCollapse", () => {
   });
 });
 
-describe("play", () => {
+describe("play", { timeout: MOUNT_TIMEOUT }, () => {
   /**
    * 64 frames a second. The clock keeps counting across plays, and 15.625 is exact in binary, so
    * every frame is the same length on every play. At 1000 / 60, rounding can end the hold a frame
@@ -218,8 +224,7 @@ describe("play", () => {
     const s = mountFresh();
     s.handle.settle();
     expect(visible(m.svg)).toBe(visible(s.svg));
-    // Two full runs of about 12 seconds of physics each take about 5 seconds in jsdom.
-  }, 30_000);
+  });
 
   it("stop() cancels the pending frame even when its id is 0", () => {
     const pending = new Map<number, (now: number) => void>();
