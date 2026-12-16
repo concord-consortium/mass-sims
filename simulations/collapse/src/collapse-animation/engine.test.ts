@@ -123,6 +123,14 @@ describe("mountCollapse", () => {
     expect(firstDifference(svg.outerHTML, mounted)).toBeNull();
   });
 
+  it("builds the same drawing again from the cached year-10 frame", () => {
+    // The year-10 frame is parsed once and reused, so a mount must not change it.
+    const first = mountFresh();
+    const second = mountFresh();
+    expect(firstDifference(first.svg.outerHTML, mounted)).toBeNull();
+    expect(firstDifference(second.svg.outerHTML, mounted)).toBeNull();
+  });
+
   it.each([
     [0.25, seek025],
     [0.75, seek075],
