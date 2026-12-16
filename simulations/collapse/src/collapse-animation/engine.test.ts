@@ -176,6 +176,8 @@ describe("play", { timeout: MOUNT_TIMEOUT }, () => {
    */
   const FRAME_MS = 15.625;
   const SAMPLE = 16;
+  /** The hold, the engine's 15-second cap, and 5 s of margin. A run takes about 800 frames. */
+  const MAX_FRAMES = Math.ceil(((HOLD + 15 + 5) * 1000) / FRAME_MS);
 
   /**
    * What the drawing shows: every piece's position, opacity and stacking order, and the dust
@@ -206,6 +208,8 @@ describe("play", { timeout: MOUNT_TIMEOUT }, () => {
     let count = 0;
     m.handle.play();
     while (f.pending()) {
+      // This loop never yields, so the test's time limit can't stop it: stop it here instead.
+      if (count >= MAX_FRAMES) throw new Error(`the run was still going after ${count} frames`);
       f.runFrames(1, FRAME_MS);
       if (++count % SAMPLE === 0) hashes.push(hash(visible(m.svg)));
     }
