@@ -206,6 +206,19 @@ describe("the collapse in the Cross Section", () => {
     expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
   });
 
+  it("stays settled when reduced motion is turned off before the frames load", async () => {
+    mocks.reduced.value = true;
+    const { handle } = fakeEngine();
+    const { store, region } = setup();
+    sample(store, "B", 0);
+    expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
+    setReduced(false);
+    await loadFrames();
+    expect(handle.settle).toHaveBeenCalledTimes(1);
+    expect(handle.play).not.toHaveBeenCalled();
+    expect(figure(region)).toHaveAttribute("aria-label", END_LABEL);
+  });
+
   it("doesn't play on a remount after reduced motion is turned off", async () => {
     mocks.reduced.value = true;
     const first = fakeEngine();

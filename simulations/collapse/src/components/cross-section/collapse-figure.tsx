@@ -114,6 +114,13 @@ export const CollapseFigure = observer(function CollapseFigure({
 
   /** Whether the frames are loading now, so a second arrival doesn't start a second load. */
   const loading = useRef(false);
+  // The end pose shows from the start under reduced motion (or for a sample already shown), so
+  // record it now, not when the frames arrive: turning reduced motion off meanwhile mustn't play it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, at mount.
+  useEffect(() => {
+    if (startSettled) store.ui.setCollapsePlayed(sampleKey);
+  }, []);
+
   const unmounted = useRef(false);
   useEffect(() => {
     unmounted.current = false;
