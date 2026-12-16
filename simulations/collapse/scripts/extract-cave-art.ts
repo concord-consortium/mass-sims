@@ -506,9 +506,13 @@ async function main() {
     if (!settledRaw) fail("SIM._settledMarkup returned nothing for wet limestone year 0");
     const settled = renumberClips(settledRaw);
 
-    // Clear old output. In src/assets/cave only the drawings and thumbnails: its README stays.
-    for (const dir of [OUT.thumbs, OUT.frames, OUT.collapseFixtures, reviewDir]) {
+    // Clear old output. In src/assets/cave only the drawings and thumbnails: its README stays. In
+    // the review folder only what this script writes, since the folder may be one the user chose.
+    for (const dir of [OUT.thumbs, OUT.frames, OUT.collapseFixtures]) {
       rmSync(dir, { recursive: true, force: true });
+    }
+    for (const name of ["red-mark", "original", "diff", "contact-sheet.html"]) {
+      rmSync(join(reviewDir, name), { recursive: true, force: true });
     }
     for (const file of existsSync(OUT.art) ? readdirSync(OUT.art) : []) {
       if (file.endsWith(".svg")) rmSync(join(OUT.art, file));

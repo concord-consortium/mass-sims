@@ -39,3 +39,6 @@ It also writes a review folder, outside the repo by default, and prints its path
 - `contact-sheet.html`: original, optimized, pixel difference and thumbnail for every drawing;
 - `red-mark/`: limestone drawings with the red mark left in, for the ruler alignment check. These
   are not committed, so run the check right after the import.
+
+The contact sheet's images are in `original/` and `diff/`. Each run replaces only these four
+items, so the folder can be one that holds other files.
