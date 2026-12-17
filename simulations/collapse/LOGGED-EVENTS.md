@@ -84,8 +84,10 @@ transports silently no-op when unavailable. Event names are snake_case; payloads
 - **Keyboard focus selects and pins, and its event waits.** Keyboard focus on a data table row
   selects it, and keyboard focus on a Compare Trials row pins its year, so a student can arrow
   through the rows to animate the pictures. A keyboard move never deselects or clears, so its
-  event always has `selected: true` or `pinned: true`. The event waits 1 second, and each new move
-  restarts the wait, so only the row where the student stops is logged. The event is logged up to
+  event always has `selected: true` or `pinned: true`. The event waits 1 second, and each change of
+  selection or pin restarts the wait, so only the selection or pin that stays for 1 second is
+  logged. A move that keeps it the same (to a row's delete button, or to a row with the pinned
+  year) does not restart the wait. The event is logged up to
   1 second after the student stopped. The next logged action sends a waiting event first, so the
   order of events stays correct. A change of trial, the data table unmounting, or closing the
   Compare Trials view also sends it at once. Moving focus out of the rows does not: the wait goes on.
