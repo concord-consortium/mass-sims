@@ -64,7 +64,11 @@ actions.
 - **Rows are tab stops.** Each row has `tabindex="0"` and an `aria-label` with its three values
   ("Sample at 150,000 years before collapse, erosion rate 26 mm per 1,000 years, weathered rock
   10,750 mm", plus ", collapsed" on the sample where the roof failed). Click, Enter, or Space selects
-  a row; doing it again deselects it. The selected row has **`aria-current="true"`**, not
+  a row; doing it again deselects it. Keyboard focus also selects a row: Tab, the arrow keys, Home,
+  End, and the moves between delete buttons. It never deselects, and it is not announced, because
+  the row's label is read when focus lands on it. This lets a student arrow through the rows to
+  animate the Cross Section. A click does not select through its focus; the click itself selects.
+  The selected row has **`aria-current="true"`**, not
   `aria-selected`, which only means something in a grid, listbox, or tree. Each row's delete button
   is its own tab stop, named "Delete the sample at 150,000 years before collapse". The thumbnail is
   `aria-hidden`.
@@ -81,6 +85,7 @@ actions.
   thumbnail, which has both dark and light parts.
 - **Focus after a delete** goes back to the same row position (or its delete button), clamped to
   the last row. When the last row is deleted, it goes to the first sort heading, never to the page.
+  After a delete from the keyboard, that focus selects the row it lands on.
 - **The scroller takes no `tabindex`.** Its rows are focusable, so the keyboard can already reach
   everything in it and scroll it. It is not a `useScrollFocusRing` region.
 - **Motion.** Rows slide to their new seats after a sort, a delete, or a new sample, and a new
@@ -174,8 +179,9 @@ react-aria `Modal`.
   `aria-hidden`.
 - **Linked and pinned years.** A year is what the four trials share. Hovering a row, or focusing
   it with the keyboard, gives every row with that year the hover background in every column. While
-  the pointer is on a row, its year is shown; when it leaves, the focused row's year comes back. Click, Enter, or Space
-  pins the year: the pinned rows have **`aria-current="true"`**, the selected-row fill, and the
+  the pointer is on a row, its year is shown; when it leaves, the focused row's year comes back.
+  Keyboard focus on a row also pins its year, with no announcement, as in the data table. Click,
+  Enter, or Space pins the year: the pinned rows have **`aria-current="true"`**, the selected-row fill, and the
   left marker, and the announcement names where the year was sampled: "50,000 years before collapse
   pinned. Sampled in trials A, C; not in B, D." ("Sampled in all four trials." when every trial has
   it). Pressing a pinned row again clears the pin ("Pin cleared."). The view opens with the selected
@@ -186,7 +192,8 @@ react-aria `Modal`.
     heading the student came down through, if it is in that column, else the column's first heading.
   - ArrowLeft / ArrowRight on a row move straight across to the same row position in the next column
     that has rows, never by year: the linked year already shows where that year is. The position is
-    kept across a shorter column, so crossing it does not lose the place.
+    kept across a shorter column, so crossing it does not lose the place. The move pins the year of
+    the row it lands on.
   - On a heading, ArrowLeft / ArrowRight move through all twelve headings in order, and ArrowDown
     enters that column's first row.
 - **The focus ring** is the data table's: the `.kb-focus` class, set only when the last input was
@@ -194,7 +201,7 @@ react-aria `Modal`.
 - **The scrollers take no `tabindex`.** Every row is focusable, so the keyboard can already reach
   everything in them.
 - **Motion.** Pinning a year scrolls each column's topmost row with that year into view smoothly,
-  and a sort slides each column's rows to their new seats. Under `prefers-reduced-motion` the rows
+  except the column that has focus, which the arrow keys scroll one row at a time. A sort slides each column's rows to their new seats. Under `prefers-reduced-motion` the rows
   jump and the scroll is instant.
 - **Possible shared code.** The focus trap (`useFocusTrap`) and the inert / focus lifecycle
   (`useDialogLifecycle`) are in `src/components/compare-trials/`. No other sim needs them yet. If a
