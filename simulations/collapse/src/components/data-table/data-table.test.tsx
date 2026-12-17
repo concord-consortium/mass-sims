@@ -552,6 +552,20 @@ describe("DataTable — selection follows keyboard focus", () => {
     expect(rows[2]).toHaveAttribute("aria-current", "true");
   });
 
+  it("a modifier key alone, as in a switch to another window, does not select on return", () => {
+    const { store, rows } = threeRows();
+    fireEvent.pointerDown(rows[1]);
+    act(() => rows[1].focus());
+    fireEvent.click(rows[1]);
+    expect(store.selectedSample?.years).toBe(100000);
+    fireEvent.click(rows[1]);
+    expect(store.selectedSample).toBeUndefined();
+    act(() => rows[1].blur());
+    fireEvent.keyDown(document.body, { key: "Meta", metaKey: true });
+    act(() => rows[1].focus());
+    expect(store.selectedSample).toBeUndefined();
+  });
+
   it("a Tab arrival and ArrowDown from a heading select the row", () => {
     const { store, view, rows } = threeRows();
     fireEvent.keyDown(document.body, { key: "Tab" });

@@ -44,9 +44,12 @@ export function useKeyboardModality(rootRef: RefObject<HTMLElement | null>) {
       kbNav.current = false;
       if (root.contains(e.target as Node)) clearRing(root);
     };
+    // A modifier key alone does not count as keyboard input. Cmd+Tab or Alt+Tab to another window
+    // sends only that key, and focus on the row when the student comes back must not select it.
     const onAnyKey = (e: KeyboardEvent) => {
+      if (MODIFIERS.has(e.key)) return;
       kbNav.current = true;
-      if (MODIFIERS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const active = document.activeElement;
       if (active?.tagName === "TR" && root.contains(active)) {
         clearRing(root, active);
