@@ -30,6 +30,8 @@ export function focusInGrid(el: HTMLElement, kbNav: boolean, root: Element | nul
  */
 export function useKeyboardModality(rootRef: RefObject<HTMLElement | null>) {
   const kbNav = useRef(false);
+  // Set when the window lost focus while `kbNav` was set: the row that gets focus back keeps its ring.
+  const ringOnReturn = useRef(false);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -42,13 +44,14 @@ export function useKeyboardModality(rootRef: RefObject<HTMLElement | null>) {
     // A press outside the rows (the scrollbar) and a modifier key alone leave it as it is.
     const onPointerDown = (e: PointerEvent) => {
       kbNav.current = false;
+      ringOnReturn.current = false;
       if (root.contains(e.target as Node)) clearRing(root);
     };
-    // A modifier key alone does not count as keyboard input. Cmd+Tab or Alt+Tab to another window
-    // sends only that key, and focus on the row when the student comes back must not select it.
+    // A modifier key alone does not count as keyboard input.
     const onAnyKey = (e: KeyboardEvent) => {
       if (MODIFIERS.has(e.key)) return;
       kbNav.current = true;
+      ringOnReturn.current = false;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const active = document.activeElement;
       if (active?.tagName === "TR" && root.contains(active)) {
@@ -62,18 +65,29 @@ export function useKeyboardModality(rootRef: RefObject<HTMLElement | null>) {
     const onFocusIn = (e: FocusEvent) => {
       const target = e.target as HTMLElement;
       clearRing(root, target);
-      if (kbNav.current && target.tagName === "TR") target.classList.add("kb-focus");
+      const ring = kbNav.current || ringOnReturn.current;
+      ringOnReturn.current = false;
+      if (ring && target.tagName === "TR") target.classList.add("kb-focus");
+    };
+    // When the student comes back from another window, the browser gives focus back to the row.
+    // That is not a keyboard move, so it must not select a row or pin a year: clear `kbNav` when
+    // the window loses focus. The row keeps its ring if it had one, and the next key sets `kbNav`.
+    const onWindowBlur = () => {
+      ringOnReturn.current = kbNav.current;
+      kbNav.current = false;
     };
 
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onAnyKey, true);
     root.addEventListener("focusout", onFocusOut);
     root.addEventListener("focusin", onFocusIn);
+    window.addEventListener("blur", onWindowBlur);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onAnyKey, true);
       root.removeEventListener("focusout", onFocusOut);
       root.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("blur", onWindowBlur);
     };
   }, [rootRef]);
 

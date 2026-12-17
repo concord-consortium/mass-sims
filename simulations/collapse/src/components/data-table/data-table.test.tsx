@@ -566,6 +566,23 @@ describe("DataTable — selection follows keyboard focus", () => {
     expect(store.selectedSample).toBeUndefined();
   });
 
+  it("a return from another window after Enter deselects keeps the ring and does not select", () => {
+    const { store, rows } = threeRows();
+    act(() => rows[0].focus());
+    fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+    fireEvent.keyDown(rows[1], { key: "Enter" });
+    expect(store.selectedSample).toBeUndefined();
+    act(() => rows[1].blur());
+    fireEvent.keyDown(document.body, { key: "Meta", metaKey: true });
+    fireEvent.blur(window);
+    act(() => rows[1].focus());
+    expect(store.selectedSample).toBeUndefined();
+    expect(rows[1]).toHaveClass("kb-focus");
+    // The next key is keyboard input again.
+    fireEvent.keyDown(rows[1], { key: "ArrowUp" });
+    expect(store.selectedSample?.years).toBe(200000);
+  });
+
   it("a Tab arrival and ArrowDown from a heading select the row", () => {
     const { store, view, rows } = threeRows();
     fireEvent.keyDown(document.body, { key: "Tab" });

@@ -237,6 +237,19 @@ describe("CompareTrials columns — linking and pinning", () => {
     ]);
   });
 
+  it("a return from another window after Enter clears the pin does not pin again", () => {
+    const { store, view } = setup(seed);
+    const [a0, a1] = rows(view, "A");
+    act(() => a0.focus());
+    fireEvent.keyDown(a0, { key: "ArrowDown" });
+    fireEvent.keyDown(a1, { key: "Enter" });
+    expect(store.ui.pinnedYear).toBeNull();
+    act(() => a1.blur());
+    fireEvent.blur(window);
+    act(() => a1.focus());
+    expect(store.ui.pinnedYear).toBeNull();
+  });
+
   it("a click pins once: its focus does not pin first", () => {
     const { store, view } = setup(seed);
     const [a0] = rows(view, "A");
