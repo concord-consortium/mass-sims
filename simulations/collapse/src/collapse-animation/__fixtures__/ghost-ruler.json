@@ -1,0 +1,116 @@
+{
+  "markup": "<line x1=\"86.805\" y1=\"88.21\" x2=\"86.805\" y2=\"97.69\" stroke=\"#FFFFFF\" stroke-width=\"6.518\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"88.21\" x2=\"91.545\" y2=\"88.21\" stroke=\"#FFFFFF\" stroke-width=\"6.518\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"97.69\" x2=\"91.545\" y2=\"97.69\" stroke=\"#FFFFFF\" stroke-width=\"6.518\" stroke-linecap=\"square\"></line><line x1=\"86.805\" y1=\"88.21\" x2=\"86.805\" y2=\"97.69\" stroke=\"#FF0000\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"88.21\" x2=\"91.545\" y2=\"88.21\" stroke=\"#FF0000\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"97.69\" x2=\"91.545\" y2=\"97.69\" stroke=\"#FF0000\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line><g data-measure-stick=\"\" aria-hidden=\"true\"><line x1=\"86.805\" y1=\"88.21\" x2=\"86.805\" y2=\"97.69\" stroke=\"#FFFFFF\" stroke-width=\"6.519333333333333\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"88.21\" x2=\"91.545\" y2=\"88.21\" stroke=\"#FFFFFF\" stroke-width=\"6.519333333333333\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"97.69\" x2=\"91.545\" y2=\"97.69\" stroke=\"#FFFFFF\" stroke-width=\"6.519333333333333\" stroke-linecap=\"square\"></line><line x1=\"86.805\" y1=\"88.21\" x2=\"86.805\" y2=\"97.69\" stroke=\"#1B1B1B\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"88.21\" x2=\"91.545\" y2=\"88.21\" stroke=\"#1B1B1B\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line><line x1=\"82.065\" y1=\"97.69\" x2=\"91.545\" y2=\"97.69\" stroke=\"#1B1B1B\" stroke-width=\"1.778\" stroke-linecap=\"square\"></line></g>",
+  "lines": [
+    {
+      "x1": "86.805",
+      "y1": "88.21",
+      "x2": "86.805",
+      "y2": "97.69",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.518",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "88.21",
+      "x2": "91.545",
+      "y2": "88.21",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.518",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "97.69",
+      "x2": "91.545",
+      "y2": "97.69",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.518",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "86.805",
+      "y1": "88.21",
+      "x2": "86.805",
+      "y2": "97.69",
+      "stroke": "#FF0000",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "88.21",
+      "x2": "91.545",
+      "y2": "88.21",
+      "stroke": "#FF0000",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "97.69",
+      "x2": "91.545",
+      "y2": "97.69",
+      "stroke": "#FF0000",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "86.805",
+      "y1": "88.21",
+      "x2": "86.805",
+      "y2": "97.69",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.519333333333333",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "88.21",
+      "x2": "91.545",
+      "y2": "88.21",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.519333333333333",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "97.69",
+      "x2": "91.545",
+      "y2": "97.69",
+      "stroke": "#FFFFFF",
+      "stroke-width": "6.519333333333333",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "86.805",
+      "y1": "88.21",
+      "x2": "86.805",
+      "y2": "97.69",
+      "stroke": "#1B1B1B",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "88.21",
+      "x2": "91.545",
+      "y2": "88.21",
+      "stroke": "#1B1B1B",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    },
+    {
+      "x1": "82.065",
+      "y1": "97.69",
+      "x2": "91.545",
+      "y2": "97.69",
+      "stroke": "#1B1B1B",
+      "stroke-width": "1.778",
+      "stroke-linecap": "square"
+    }
+  ],
+  "reading": "1,001 mm",
+  "readingWithLabel": "Weathered rock: 1,001 mm",
+  "ariaHidden": "true"
+}

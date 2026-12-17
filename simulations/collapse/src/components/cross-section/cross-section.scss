@@ -1,0 +1,159 @@
+@use "@concord-consortium/mass-sims-shared/styles/tokens" as tokens;
+
+// The box's size, its chip and its padding are set in simulation-view.scss.
+.section.collapse-cross-section {
+  .collapse-placeholder {
+    color: tokens.$color-text;
+    font-size: tokens.$font-size-base;
+    line-height: tokens.$line-height-sm;
+    margin: 0;
+    text-align: center;
+  }
+
+  // The visible picture area. It crops the drawing, inside the box's rounded corners.
+  .collapse-pic {
+    border-radius: calc(#{tokens.$radius-md} - #{tokens.$border-strong-width});
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  // The picture, read out as one image. The Replay button is beside it, in `.collapse-pic`.
+  .collapse-pic-figure {
+    inset: 0;
+    position: absolute;
+  }
+
+  // The 285 × 257 drawing and the ruler over it, at natural size and centered, so the crop trims
+  // the drawing's edges equally. They are one unit, so the ruler can't move away from the art.
+  .collapse-pic-canvas {
+    height: 257px;
+    left: calc(50% - 142.5px);
+    position: absolute;
+    top: calc(50% - 128.5px);
+    width: 285px;
+
+    > img,
+    > svg {
+      display: block;
+      left: 0;
+      position: absolute;
+      top: 0;
+    }
+  }
+
+  // The collapse's own drawing, inline so the engine can move its pieces. Empty until it loads.
+  .collapse-pic-live {
+    inset: 0;
+    position: absolute;
+
+    > svg {
+      display: block;
+    }
+  }
+
+  // Year 10's ruler and reading, shown as the collapse starts. It fades out over one second as
+  // the roof falls; `forwards`, so it stays out until the element is replaced for the next play.
+  .collapse-pic-ghost {
+    inset: 0;
+    position: absolute;
+
+    &.is-fading {
+      animation: collapse-ghost-out 1s linear forwards;
+    }
+  }
+
+  // The ruler's reading: turned to read up the ruler, and set to its left. `left` and `top` place
+  // its center, less half its 18px line height, so its edge sits at the given offset from the ruler.
+  .collapse-pic-measure {
+    color: tokens.$color-text;
+    font-family: tokens.$font-family-condensed;
+    font-size: tokens.$font-size-base;
+    font-weight: 500;
+    letter-spacing: 0.16px;
+    line-height: 18px;
+    margin-left: -9px;
+    pointer-events: none;
+    position: absolute;
+    // A white halo, so the reading stays clear on the drawing's lines.
+    text-shadow:
+      2px 0 0 #fff,
+      -2px 0 0 #fff,
+      0 2px 0 #fff,
+      0 -2px 0 #fff,
+      1.4px 1.4px 0 #fff,
+      -1.4px 1.4px 0 #fff,
+      1.4px -1.4px 0 #fff,
+      -1.4px -1.4px 0 #fff;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    white-space: nowrap;
+  }
+
+  // Which moment the drawing shows. 8px below the chip, which overhangs the box by 17px: top 25.
+  // Set like the timeline's year labels, with half the tracking: it is the longest line in the
+  // narrowest box and may not wrap. The 6px gutters leave the widest caption room at 767px.
+  .collapse-pic-caption {
+    color: tokens.$color-text;
+    font-family: tokens.$font-family-condensed;
+    font-size: tokens.$font-size-base;
+    font-weight: 500;
+    left: 6px;
+    letter-spacing: 0.16px;
+    line-height: 18px;
+    margin: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 6px;
+    text-align: center;
+    top: 25px;
+    white-space: nowrap;
+  }
+
+  // Replay, over the picture's bottom-right corner, 10px in. Square, 44 × 44: the shared button's
+  // 60px minimum width is lowered to its 44px minimum height. Hidden while the collapse runs, with
+  // `visibility` so it keeps its place. It leaves at once and comes back with its fade.
+  .button.collapse-pic-replay {
+    bottom: 10px;
+    min-width: tokens.$touch-target-min;
+    padding: 8px;
+    position: absolute;
+    right: 10px;
+    transition:
+      opacity 240ms ease,
+      visibility 0s linear 0s;
+    z-index: 1;
+  }
+
+  .is-playing .button.collapse-pic-replay {
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      visibility 0s linear 120ms;
+    visibility: hidden;
+  }
+
+  // No transition when motion is reduced. A shortened duration would leave the visibility delay
+  // behind, and the button would stay hidden.
+  @media (prefers-reduced-motion: reduce) {
+    .button.collapse-pic-replay,
+    .is-playing .button.collapse-pic-replay {
+      transition: none;
+    }
+  }
+
+  // The next drawing, loading out of sight while the current one stays (see cross-section.tsx).
+  .collapse-pic-preload {
+    display: none;
+  }
+}
+
+@keyframes collapse-ghost-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}

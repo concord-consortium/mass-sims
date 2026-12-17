@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { CollapsePage } from "../../pages/collapse-page";
 
-// Collapse functional spec: runs once per target width. Covers the timeline's pointer behavior and
-// the data table's keyboard path and layout with the real layout and real input, which the jsdom
-// tests can only approximate.
+// Collapse functional spec: runs once per target width. Covers the timeline's pointer behavior, the
+// data table's keyboard path and layout, and the cross-section drawings, with the real layout and
+// real input, which the jsdom tests can only approximate.
 
 let collapse: CollapsePage;
 
@@ -207,6 +207,101 @@ test.describe("Data table", () => {
         return out;
       });
     await expect.poll(misses).toEqual([]);
+  });
+});
+
+/** Waits for an image to finish loading, and returns its natural width (0 if it failed). */
+async function loadedWidth(img: Locator): Promise<number> {
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete)).toBe(true);
+  return img.evaluate((el: HTMLImageElement) => el.naturalWidth);
+}
+
+test.describe("Cross Section", () => {
+  test("a selected row shows its drawing, with the ruler on it and its reading", async () => {
+    await collapse.sampleAt(200000);
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /^Cross-section, 200,000 years before collapse\. .*limestone .*under 12,000 millimeters/,
+    );
+    expect(await loadedWidth(collapse.crossSectionDrawing)).toBe(285);
+    await expect(collapse.crossSectionReading).toHaveText("12,000 mm");
+    // The ruler's overlay covers the drawing exactly, so the ruler lines up with the art.
+    const drawing = await collapse.crossSectionDrawing.boundingBox();
+    const ruler = await collapse.crossSectionRuler.boundingBox();
+    expect(ruler).toEqual(drawing);
+  });
+
+  test("rows show their thumbnails in the data table and in Compare Trials", async ({ page }) => {
+    for (const years of [200000, 0]) await collapse.sampleAt(years);
+    for (const years of [200000, 0]) {
+      expect(await loadedWidth(collapse.thumbnail(collapse.sampleRow(years)))).toBe(132);
+    }
+    await collapse.compareButton.click();
+    for (const years of [200000, 0]) {
+      expect(await loadedWidth(collapse.thumbnail(collapse.compareRow("A", years)))).toBe(132);
+    }
+    await expect(page.locator(".collapse-pic-standin")).toHaveCount(0);
+  });
+});
+
+const ROOF_GAVE_WAY = "The roof gave way. Both parked cars fell into the sinkhole.";
+/**
+ * How long to wait for a run to end. A run is about 12 s of collapse (see `CollapseFigure`), but
+ * each animation frame moves it on by at most 0.1 s, so a machine that draws slowly plays it in
+ * slow motion. CI draws in software, at about 4 frames a second, and a run took about 30 s there.
+ */
+const RUN_MS = 60000;
+
+test.describe("The collapse", () => {
+  test("wet limestone at year 0 plays the collapse, then offers Replay", async () => {
+    test.setTimeout(RUN_MS + 30000);
+    await collapse.recordAnnouncements();
+    await collapse.selectTrial("B");
+    await collapse.sampleAt(0);
+    await expect(collapse.crossSectionBox).toHaveClass(/\bis-playing\b/);
+    await expect(collapse.replayButton).toBeHidden();
+    // The label follows the picture: year 10's text while the roof is still up.
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /^Cross-section, 0 years before collapse\. .*under 1,001 millimeters of rock/,
+    );
+
+    await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/, { timeout: RUN_MS });
+    await expect(collapse.replayButton).toBeVisible();
+    await expect(collapse.replayButton).toHaveAccessibleName("Replay the collapse");
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /limestone roof of the cave has given way/,
+    );
+    await expect.poll(() => collapse.announcements()).toContain(ROOF_GAVE_WAY);
+  });
+});
+
+test.describe("The collapse, with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("shows the end pose; the button plays it, returns focus and says what happened", async ({
+    page,
+  }) => {
+    test.setTimeout(RUN_MS + 30000);
+    await collapse.recordAnnouncements();
+    await collapse.selectTrial("B");
+    await collapse.sampleAt(0);
+    await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/);
+    await expect(collapse.crossSectionFigure).toHaveAccessibleName(
+      /limestone roof of the cave has given way/,
+    );
+    await expect(collapse.replayButton).toHaveAccessibleName("Play the collapse");
+    // The roof has collapsed, so there is no ruler or reading.
+    await expect(collapse.crossSectionRuler).toHaveCount(0);
+    await expect(collapse.crossSectionReading).toHaveCount(0);
+
+    // One press. The unit tests cover a second press saying it again.
+    await collapse.replayButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(collapse.crossSectionBox).toHaveClass(/\bis-playing\b/);
+    await expect(collapse.crossSectionBox).not.toHaveClass(/\bis-playing\b/, {
+      timeout: RUN_MS,
+    });
+    await expect(collapse.replayButton).toBeFocused();
+    await expect.poll(() => collapse.announcements()).toContain(ROOF_GAVE_WAY);
   });
 });
 

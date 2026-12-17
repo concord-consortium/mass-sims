@@ -171,13 +171,14 @@ describe("DataTable — rows", () => {
     expect(foot.querySelectorAll("td")[1]).toHaveTextContent(/^0\.0\d$/);
   });
 
-  it("draws the hidden stand-in in the picture cell", () => {
+  it("draws the sample's hidden thumbnail in the picture cell", () => {
     const { store, view } = setup();
     sample(store, 0);
     const pic = bodyRows(view)[0].cells[0];
-    const standin = pic.querySelector(".collapse-pic-standin");
-    expect(standin).toHaveAttribute("aria-hidden", "true");
-    expect(pic.querySelector("img")).toBeNull();
+    const img = pic.querySelector("img");
+    expect(img?.getAttribute("src")).toMatch(/thumbs\/limestone-dry-0\.png$/);
+    expect(img).toHaveAttribute("aria-hidden", "true");
+    expect(pic.querySelector(".collapse-pic-standin")).toBeNull();
   });
 });
 

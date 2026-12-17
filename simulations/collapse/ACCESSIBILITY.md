@@ -78,7 +78,7 @@ actions.
   `:focus-visible` is not enough: it does not match the programmatic focus the arrow keys use, so
   arrowing would move an invisible focus. `:focus` is wrong the other way, because a row also takes
   focus on a click. The ring is two rings, white outside blue, because it runs beside the
-  near-black thumbnail.
+  thumbnail, which has both dark and light parts.
 - **Focus after a delete** goes back to the same row position (or its delete button), clamped to
   the last row. When the last row is deleted, it goes to the first sort heading, never to the page.
 - **The scroller takes no `tabindex`.** Its rows are focusable, so the keyboard can already reach
@@ -86,6 +86,48 @@ actions.
 - **Motion.** Rows slide to their new seats after a sort, a delete, or a new sample, and a new
   sample scrolls into view smoothly. Under `prefers-reduced-motion` the rows jump and the scroll is
   instant.
+
+---
+
+## Cross Section
+
+The Cross Section panel shows the selected sample's drawing of the cave, with a ruler that
+measures the weathered rock.
+
+- **One image.** The drawing, the ruler, the ruler's reading ("12,000 mm") and the caption ("200,000
+  yr before collapse") are one element with `role="img"`. Its `aria-label` is a text alternative
+  that says the same: the years, the rock, the cave and the weathered rock in millimeters, for
+  example "Cross-section, 200,000 years before collapse. Under the grass and soil, the rock is
+  limestone all the way down. An arched cave has formed in it, under 12,000 millimeters of
+  rock. …". It has three wordings, for limestone, granite and a collapsed roof. From 20 years
+  before collapse on, it also names the museum and the two cars, because the drawing shows them.
+- **The parts are hidden.** The drawing itself has `alt=""`, and the ruler, the reading and the
+  caption are `aria-hidden`, so a screen reader reads the text alternative once and not the parts.
+- **It follows the selection.** Selecting a row changes the picture. The change is not announced:
+  the row the student selected already says the same numbers. The old picture stays until the
+  next drawing has loaded, so the panel is never empty while it loads.
+- **With no row selected,** the panel says "Select a row in the table to see its cross section."
+- **The collapse.** For wet limestone at year 0, the roof falls in. The panel opens on year 10's
+  picture, ruler and reading, and the text alternative is year 10's text (with "0 years"), because
+  that is what shows. After half a second, the collapse plays for about 12 seconds, and the ruler
+  fades out over the first second. When the run ends, the text alternative changes to the collapsed
+  text, and the live region says "The roof gave way. Both parked cars fell into the sinkhole." Every
+  run that plays to its end says it, Replay included. A run that ends without playing says nothing.
+- **Replay.** A button over the picture's bottom-right corner, beside the image, not inside it: an
+  image's contents are hidden from assistive tech. It is named "Replay the collapse", or "Play the
+  collapse" under reduced motion; the name is chosen when the sample is shown and does not change.
+  While the collapse runs, the button is hidden with `visibility`, which also takes it out of the
+  tab order. If the student pressed it, focus goes back to it when the run ends, unless focus has
+  moved somewhere else. It has no announcement of its own: the run's sentence says what happened
+  and that it is over.
+- **Reduced motion.** Nothing plays by itself, and there is no fading ruler: the panel shows the
+  collapsed picture and text at once. The button plays the collapse, because the student asked for
+  it. Turning reduced motion on during a run that started by itself ends that run at once, with no
+  announcement; a run the student started with the button keeps playing.
+- **Coming back.** Re-sorting the table or opening Compare Trials does not replay the collapse. If
+  the panel is drawn again while the same sample stays selected, it shows the end pose. Selecting
+  another row and coming back plays it again.
+- **Thumbnails.** The small pictures in the data table and in Compare Trials are `aria-hidden`.
 
 ---
 

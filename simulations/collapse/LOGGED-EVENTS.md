@@ -29,6 +29,12 @@ transports silently no-op when unavailable. Event names are snake_case; payloads
 | --- | --- | --- |
 | `sample_years_set` | The timeline value changes, from the timeline slider or the year stepper's arrows | `{ trial, value, previous, source }` |
 
+### Cross Section
+
+| Event | Trigger | Parameters |
+| --- | --- | --- |
+| `collapse_replayed` | The Cross Section's **Replay** button is pressed (named "Play the collapse" under reduced motion). The collapse that plays by itself when the year-0 row is selected is not logged, because the row selection is. | `{ trial, years }` |
+
 ### Data table
 
 | Event | Trigger | Parameters |

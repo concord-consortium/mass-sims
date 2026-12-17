@@ -119,6 +119,59 @@ export class CollapsePage extends SimulationFramePage {
     return this.crossSectionRegion.locator(".collapse-pic-caption");
   }
 
+  /** The picture as one image, named by its text alternative. */
+  get crossSectionFigure(): Locator {
+    return this.crossSectionRegion.getByRole("img");
+  }
+
+  /** The large drawing, and the ruler drawn over it. */
+  get crossSectionDrawing(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-canvas > img");
+  }
+
+  get crossSectionRuler(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-ruler");
+  }
+
+  get crossSectionReading(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-measure");
+  }
+
+  /** The picture's box, marked `is-playing` while the collapse runs. */
+  get crossSectionBox(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic");
+  }
+
+  /** The Replay button (named "Play the collapse" under reduced motion). */
+  get replayButton(): Locator {
+    return this.crossSectionRegion.locator(".collapse-pic-replay");
+  }
+
+  /**
+   * Starts recording what the live region says. It shows each message only briefly, so tests read
+   * the record with `announcements()` instead of the region itself.
+   */
+  async recordAnnouncements(): Promise<void> {
+    await this.page.evaluate(() => {
+      const said: string[] = [];
+      (window as unknown as { __said: string[] }).__said = said;
+      const region = document.querySelector("[aria-live]");
+      if (!region) throw new Error("no live region");
+      new MutationObserver(() => {
+        if (region.textContent) said.push(region.textContent);
+      }).observe(region, { subtree: true, childList: true, characterData: true });
+    });
+  }
+
+  async announcements(): Promise<string[]> {
+    return this.page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  }
+
+  /** A row's thumbnail image, in either table. */
+  thumbnail(row: Locator): Locator {
+    return row.locator("img.collapse-pic-img");
+  }
+
   /** Moves the timeline to `years` (one of the sixteen values) with the keyboard, then samples. */
   async sampleAt(years: number): Promise<void> {
     await this.timelineSlider.focus();
