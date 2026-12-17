@@ -118,7 +118,7 @@ test.describe("Data table", () => {
     // Selecting must not drop the keyboard ring.
     await expect(collapse.sampleRow(100000)).toHaveClass(/\bkb-focus\b/);
     await expect(collapse.crossSectionCaption).toHaveText("100,000 yr before collapse");
-    // Enter still turns the selection off.
+    // Enter turns the selection off.
     await page.keyboard.press("Enter");
     await expect(collapse.sampleRow(100000)).not.toHaveAttribute("aria-current");
 

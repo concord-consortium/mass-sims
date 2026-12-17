@@ -67,7 +67,7 @@ export const CompareColumn = observer(function CompareColumn({
   useRowFlip(tbodyRef, scrollerRef, letter, rowKeys);
   // Bring the pinned year's topmost row into view, including the year carried in on opening. Not in
   // the column that has focus: the keyboard hook scrolls that one, and a second scroll to the
-  // topmost row made it jump while the student arrowed down it.
+  // topmost row would make it jump as the student arrows down it.
   useLayoutEffect(() => {
     if (ui.pinnedYear === null) return;
     if (scrollerRef.current?.contains(document.activeElement)) return;

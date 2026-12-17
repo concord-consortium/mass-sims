@@ -87,10 +87,10 @@ transports silently no-op when unavailable. Event names are snake_case; payloads
   event always has `selected: true` or `pinned: true`. The event waits 1 second, and each change of
   selection or pin restarts the wait, so only the selection or pin that stays for 1 second is
   logged. A move that keeps it the same (to a row's delete button, or to a row with the pinned
-  year) does not restart the wait. The event is logged up to
-  1 second after the student stopped. The next logged action sends a waiting event first, so the
-  order of events stays correct. A change of trial, the data table unmounting, or closing the
-  Compare Trials view also sends it at once. Moving focus out of the rows does not: the wait goes on.
+  year) does not restart the wait. The event is logged up to 1 second after the student stopped.
+  The next logged action sends a waiting event first, so the order of events stays correct. A
+  change of trial, the data table unmounting, or closing the Compare Trials view also sends it at
+  once. Moving focus out of the rows does not: the wait goes on.
 - `sample_deleted`: `remaining` is the trial's number of samples after the delete.
 - `table_sorted`: `key` is the pressed column: `"years"`, `"rate"`, or `"roof"`. `direction` is the
   state after the press: `"ascending"`, `"descending"`, or `"none"` (back to the order the samples

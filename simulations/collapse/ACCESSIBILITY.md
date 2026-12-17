@@ -68,10 +68,9 @@ actions.
   End, and the moves between delete buttons. It never deselects, and it is not announced, because
   the row's label is read when focus lands on it. This lets a student arrow through the rows to
   animate the Cross Section. A click does not select through its focus; the click itself selects.
-  The selected row has **`aria-current="true"`**, not
-  `aria-selected`, which only means something in a grid, listbox, or tree. Each row's delete button
-  is its own tab stop, named "Delete the sample at 150,000 years before collapse". The thumbnail is
-  `aria-hidden`.
+  The selected row has **`aria-current="true"`**, not `aria-selected`, which only means something
+  in a grid, listbox, or tree. Each row's delete button is its own tab stop, named "Delete the
+  sample at 150,000 years before collapse". The thumbnail is `aria-hidden`.
 - **Arrow keys are a fast path on top of Tab.** Tab still walks row, delete button, row, delete
   button. In addition: ArrowUp / ArrowDown / Home / End move between rows (staying in the delete
   column when on a delete button); ArrowRight goes from a row to its delete button and ArrowLeft
@@ -180,12 +179,12 @@ react-aria `Modal`.
 - **Linked and pinned years.** A year is what the four trials share. Hovering a row, or focusing
   it with the keyboard, gives every row with that year the hover background in every column. While
   the pointer is on a row, its year is shown; when it leaves, the focused row's year comes back.
-  Keyboard focus on a row also pins its year, with no announcement, as in the data table. Click,
-  Enter, or Space pins the year: the pinned rows have **`aria-current="true"`**, the selected-row fill, and the
-  left marker, and the announcement names where the year was sampled: "50,000 years before collapse
-  pinned. Sampled in trials A, C; not in B, D." ("Sampled in all four trials." when every trial has
-  it). Pressing a pinned row again clears the pin ("Pin cleared."). The view opens with the selected
-  row's year pinned.
+  Keyboard focus on a row pins its year, with no announcement, as in the data table. Click, Enter,
+  or Space turns the pin on or off. The pinned rows have **`aria-current="true"`**, the
+  selected-row fill, and the left marker. Pinning with click, Enter, or Space announces where the
+  year was sampled: "50,000 years before collapse pinned. Sampled in trials A, C; not in B, D."
+  ("Sampled in all four trials." when every trial has it). Clearing the pin announces "Pin
+  cleared." The view opens with the selected row's year pinned.
 - **Keys, on top of Tab.** Tab reaches the close button, all twelve headings, and one row in
   each column that has rows.
   - ArrowUp / ArrowDown / Home / End move within a column. ArrowUp from the first row goes to the
@@ -201,8 +200,9 @@ react-aria `Modal`.
 - **The scrollers take no `tabindex`.** Every row is focusable, so the keyboard can already reach
   everything in them.
 - **Motion.** Pinning a year scrolls each column's topmost row with that year into view smoothly,
-  except the column that has focus, which the arrow keys scroll one row at a time. A sort slides each column's rows to their new seats. Under `prefers-reduced-motion` the rows
-  jump and the scroll is instant.
+  except the column that has focus, which the arrow keys scroll one row at a time. A sort slides
+  each column's rows to their new seats. Under `prefers-reduced-motion` the rows jump and the
+  scroll is instant.
 - **Possible shared code.** The focus trap (`useFocusTrap`) and the inert / focus lifecycle
   (`useDialogLifecycle`) are in `src/components/compare-trials/`. No other sim needs them yet. If a
   second sim needs a dialog like this one, move them to the shared package then, or wrap react-aria's
