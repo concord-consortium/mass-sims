@@ -4,6 +4,8 @@ import { type Conditions, isCollapsed } from "./erosion";
  * The measuring ruler (I-beam) on the large cross-section drawing, in drawing units of the
  * 285 × 257 canvas (one unit is one CSS pixel at the drawing's natural size).
  *
+ * "Stick" is the code's name for the ruler, from the prototype.
+ *
  * Ported from the prototype's `STICK_GEOM` and `stickMarkup`. The numbers are first in the
  * prototype art generator's 240 × 200 design grid, then "baked" onto the canvas the way the
  * drawings were: x × 1.185 + 0.3, y × 1.185 + 10. Design values are rounded to 1 decimal before
@@ -29,9 +31,9 @@ const DESIGN = {
 const BAKE = { scale: 1.185, dx: 0.3, dy: 10 } as const;
 
 /**
- * Drawn lengths (design px) for limestone, set by eye by Michael on 2026-11-16. A stop listed
- * here uses its value as is, with no `MIN_LEN` floor. Granite has none: it always uses the
- * formula. Wet limestone year 0 is missing on purpose: the roof has collapsed, so there's no ruler.
+ * Drawn lengths (design px) for limestone, set by eye. A stop listed here uses its value as is,
+ * with no `MIN_LEN` floor. Granite has none: it always uses the formula. Wet limestone year 0 is
+ * missing on purpose: the roof has collapsed, so there's no ruler.
  */
 const LENGTHS: Record<string, number> = {
   "Limestone|Dry|200000": 69.5,

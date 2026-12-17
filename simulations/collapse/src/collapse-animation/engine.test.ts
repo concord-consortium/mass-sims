@@ -223,7 +223,7 @@ describe("play", { timeout: MOUNT_TIMEOUT }, () => {
     const second = playThrough(m, f);
     expect(second).toEqual(first);
     expect(m.finished()).toBe(2);
-    // The hold, then about 12 seconds of collapse.
+    // The hold, then more than ten seconds of collapse.
     expect(first.count).toBeGreaterThan(((HOLD + 10) * 1000) / FRAME_MS);
     const s = mountFresh();
     s.handle.settle();

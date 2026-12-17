@@ -245,9 +245,9 @@ test.describe("Cross Section", () => {
 
 const ROOF_GAVE_WAY = "The roof gave way. Both parked cars fell into the sinkhole.";
 /**
- * How long to wait for a run to end. A run is about 12 s of collapse, but each animation frame
- * moves it on by at most 0.1 s, so a machine that draws slowly plays it in slow motion. CI draws
- * in software, at about 4 frames a second, and a run took about 30 s there.
+ * How long to wait for a run to end. A run is about 12 s of collapse (see `CollapseFigure`), but
+ * each animation frame moves it on by at most 0.1 s, so a machine that draws slowly plays it in
+ * slow motion. CI draws in software, at about 4 frames a second, and a run took about 30 s there.
  */
 const RUN_MS = 60000;
 

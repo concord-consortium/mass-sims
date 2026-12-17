@@ -30,7 +30,7 @@ export interface CollapseFigureProps {
 /**
  * Wet limestone at year 0: the roof falls in. On arriving at the sample, the panel shows year 10's
  * picture, with year 10's ruler and reading, while the two frames load. Then it plays the collapse
- * (a short hold, then about ten seconds of fall) as the ruler fades out. The Replay button plays it
+ * (a short hold, then about 12 seconds of fall) as the ruler fades out. The Replay button plays it
  * again.
  *
  * It ends on the settled pose without playing when this sample already played (the panel was

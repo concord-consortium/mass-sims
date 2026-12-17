@@ -196,7 +196,7 @@ th[data-sort-dir="descending"] .sort-up {
 
 // ---- Thumbnails ----
 
-// The stand-in for the cave picture, until MAS-59. `block`, not `inline-block`, so it does not
+// The stand-in for a row with no cave thumbnail. `block`, not `inline-block`, so it does not
 // sit on the text baseline and push the row to 49px. A table sets a smaller size with `--pic-w`
 // and `--pic-h`.
 .collapse-pic-standin {

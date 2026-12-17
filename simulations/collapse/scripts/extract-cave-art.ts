@@ -1,5 +1,5 @@
 /**
- * Imports the Collapse! cross-section art from the demos prototype (MAS-59 plan, decisions 2–3).
+ * Imports the Collapse! cross-section art from the demos prototype.
  *
  *   yarn workspace collapse extract-art <path to demos index.html> [--review-dir <dir>]
  *

@@ -109,7 +109,7 @@ measures the weathered rock.
 - **With no row selected,** the panel says "Select a row in the table to see its cross section."
 - **The collapse.** For wet limestone at year 0, the roof falls in. The panel opens on year 10's
   picture, ruler and reading, and the text alternative is year 10's text (with "0 years"), because
-  that is what shows. After half a second, the collapse plays for about ten seconds, and the ruler
+  that is what shows. After half a second, the collapse plays for about 12 seconds, and the ruler
   fades out over the first second. When the run ends, the text alternative changes to the collapsed
   text, and the live region says "The roof gave way. Both parked cars fell into the sinkhole." Every
   run that plays to its end says it, Replay included. A run that ends without playing says nothing.
