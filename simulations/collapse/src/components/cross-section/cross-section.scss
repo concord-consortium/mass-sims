@@ -110,11 +110,12 @@
     white-space: nowrap;
   }
 
-  // Replay, over the picture's bottom-right corner, 10px in. Square: 8px padding each side of the
-  // 24px icon makes it 44 × 44. Hidden while the collapse runs, with `visibility` so it keeps its
-  // place. It leaves at once and comes back with its fade.
+  // Replay, over the picture's bottom-right corner, 10px in. Square, 44 × 44: the shared button's
+  // 60px minimum width is lowered to its 44px minimum height. Hidden while the collapse runs, with
+  // `visibility` so it keeps its place. It leaves at once and comes back with its fade.
   .button.collapse-pic-replay {
     bottom: 10px;
+    min-width: tokens.$touch-target-min;
     padding: 8px;
     position: absolute;
     right: 10px;
