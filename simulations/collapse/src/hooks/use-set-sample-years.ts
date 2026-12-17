@@ -1,5 +1,5 @@
-import { useLogEvent } from "@concord-consortium/mass-sims-shared";
 import { useStores } from "../stores/root-store";
+import { useLogEventInOrder } from "./deferred-log";
 
 export type SampleYearsSource = "slider" | "stepper";
 
@@ -14,7 +14,8 @@ export type SampleYearsSource = "slider" | "stepper";
  */
 export function useSetSampleYears() {
   const store = useStores();
-  const logEvent = useLogEvent();
+  // Sends a waiting keyboard selection's event first (see `logLater`).
+  const logEvent = useLogEventInOrder();
 
   const logChange = (
     previous: number,
