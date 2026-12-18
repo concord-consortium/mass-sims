@@ -65,9 +65,12 @@ export const CompareColumn = observer(function CompareColumn({
   const rows = trial ? sortedSamples(trial.samples, ui.sort) : [];
   const rowKeys = rows.map((sample) => `${letter}:${sample.id}`);
   useRowFlip(tbodyRef, scrollerRef, letter, rowKeys);
-  // Bring the pinned year's topmost row into view, including the year carried in on opening.
+  // Bring the pinned year's topmost row into view, including the year carried in on opening. Not in
+  // the column that has focus: the keyboard hook scrolls that one, and a second scroll to the
+  // topmost row would make it jump as the student arrows down it.
   useLayoutEffect(() => {
     if (ui.pinnedYear === null) return;
+    if (scrollerRef.current?.contains(document.activeElement)) return;
     const row = tbodyRef.current?.querySelector(`tr[data-year="${ui.pinnedYear}"]`);
     if (row) smoothScrollIntoView(row);
   }, [ui.pinnedYear]);

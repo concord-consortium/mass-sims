@@ -1,5 +1,5 @@
 import { act, fireEvent, render, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mock only `useLogEvent`, keeping the real shared exports. `vi.hoisted` so the spy exists when
 // `vi.mock` runs.
@@ -10,6 +10,7 @@ vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => ({
 }));
 
 import { Announcer } from "@concord-consortium/mass-sims-shared";
+import { KEYBOARD_LOG_DELAY } from "../../hooks/deferred-log";
 import { SORT_NAMES } from "../../hooks/use-sample-actions";
 import { TIMELINE_VALUES } from "../../model/timeline";
 import {
@@ -373,16 +374,18 @@ describe("DataTable — keyboard", () => {
     expect(rows[0]).toHaveClass("kb-focus");
   });
 
-  it("selecting and deselecting with Enter or Space keeps the keyboard ring", () => {
+  it("deselecting and selecting with Enter or Space keeps the keyboard ring", () => {
     const { rows } = threeRows();
     act(() => rows[1].focus());
     fireEvent.keyDown(rows[1], { key: "ArrowUp" });
     expect(rows[0]).toHaveClass("kb-focus");
-    fireEvent.keyDown(rows[0], { key: "Enter" });
+    // The arrow selected the row, so Enter deselects it.
     expect(rows[0]).toHaveAttribute("aria-current", "true");
+    fireEvent.keyDown(rows[0], { key: "Enter" });
+    expect(rows[0]).not.toHaveAttribute("aria-current");
     expect(rows[0]).toHaveClass("kb-focus");
     fireEvent.keyDown(rows[0], { key: " " });
-    expect(rows[0]).not.toHaveAttribute("aria-current");
+    expect(rows[0]).toHaveAttribute("aria-current", "true");
     expect(rows[0]).toHaveClass("kb-focus");
   });
 
@@ -514,6 +517,125 @@ describe("DataTable — keyboard", () => {
     act(() => rows[0].focus());
     fireEvent.click(view.getByRole("button", { name: "Years before collapse (yr)" }));
     expect(document.activeElement).toBe(rows[0]);
+  });
+});
+
+describe("DataTable — selection follows keyboard focus", () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** Rows at 200,000, 100,000 and 0 years. Taking the last sample selects it. */
+  function threeRows() {
+    const ctx = setup();
+    for (const years of [200000, 100000, 0]) sample(ctx.store, years);
+    logEvent.mockClear();
+    return { ...ctx, rows: bodyRows(ctx.view) };
+  }
+  const selectLogs = () =>
+    logEvent.mock.calls.filter(([name]) => name === "sample_selected").map(([, p]) => p);
+  const announced = () => {
+    const region = document.querySelector("[aria-live]");
+    if (!region) throw new Error("no live region");
+    return region.textContent ?? "";
+  };
+
+  it("each row reached by an arrow key is selected, and a row already selected stays selected", () => {
+    const { store, rows } = threeRows();
+    // Focus with no key first: not a keyboard arrival, so nothing changes.
+    act(() => rows[0].focus());
+    expect(store.selectedSample?.years).toBe(0);
+    fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+    expect(rows[1]).toHaveAttribute("aria-current", "true");
+    fireEvent.keyDown(rows[1], { key: "End" });
+    expect(rows[2]).toHaveAttribute("aria-current", "true");
+    fireEvent.keyDown(rows[2], { key: "End" });
+    fireEvent.keyDown(rows[2], { key: "ArrowDown" });
+    expect(rows[2]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("a modifier key alone, as in a switch to another window, does not select on return", () => {
+    const { store, rows } = threeRows();
+    fireEvent.pointerDown(rows[1]);
+    act(() => rows[1].focus());
+    fireEvent.click(rows[1]);
+    expect(store.selectedSample?.years).toBe(100000);
+    fireEvent.click(rows[1]);
+    expect(store.selectedSample).toBeUndefined();
+    act(() => rows[1].blur());
+    fireEvent.keyDown(document.body, { key: "Meta", metaKey: true });
+    act(() => rows[1].focus());
+    expect(store.selectedSample).toBeUndefined();
+  });
+
+  it("a return from another window after Enter deselects keeps the ring and does not select", () => {
+    const { store, rows } = threeRows();
+    act(() => rows[0].focus());
+    fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+    fireEvent.keyDown(rows[1], { key: "Enter" });
+    expect(store.selectedSample).toBeUndefined();
+    act(() => rows[1].blur());
+    fireEvent.keyDown(document.body, { key: "Meta", metaKey: true });
+    fireEvent.blur(window);
+    act(() => rows[1].focus());
+    expect(store.selectedSample).toBeUndefined();
+    expect(rows[1]).toHaveClass("kb-focus");
+    // The next key is keyboard input again.
+    fireEvent.keyDown(rows[1], { key: "ArrowUp" });
+    expect(store.selectedSample?.years).toBe(200000);
+  });
+
+  it("a Tab arrival and ArrowDown from a heading select the row", () => {
+    const { store, view, rows } = threeRows();
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    act(() => rows[1].focus());
+    expect(store.selectedSample?.years).toBe(100000);
+    const rate = view.getByRole("button", { name: /^Erosion rate/ });
+    act(() => rate.focus());
+    fireEvent.keyDown(rate, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(rows[0]);
+    expect(store.selectedSample?.years).toBe(200000);
+  });
+
+  it("moving between delete buttons selects each row", () => {
+    const { store, rows } = threeRows();
+    const del = within(rows[0]).getByRole("button");
+    act(() => del.focus());
+    fireEvent.keyDown(del, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(within(rows[1]).getByRole("button"));
+    expect(store.selectedSample?.years).toBe(100000);
+  });
+
+  it("a click selects the row once: its focus does not select it first", () => {
+    const { rows } = threeRows();
+    fireEvent.pointerDown(rows[0]);
+    act(() => rows[0].focus());
+    fireEvent.click(rows[0]);
+    expect(rows[0]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("does not announce, and logs one event, for the row where the student stops", () => {
+    vi.useFakeTimers();
+    const { rows } = threeRows();
+    act(() => rows[2].focus());
+    fireEvent.keyDown(rows[2], { key: "ArrowUp" });
+    fireEvent.keyDown(rows[1], { key: "ArrowUp" });
+    fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+    act(() => vi.advanceTimersByTime(KEYBOARD_LOG_DELAY - 1));
+    expect(selectLogs()).toEqual([]);
+    act(() => vi.advanceTimersByTime(1));
+    expect(selectLogs()).toEqual([{ trial: "A", id: 2, years: 100000, selected: true }]);
+    expect(announced()).not.toMatch(/Selected/);
+  });
+
+  it("an action before the delay ends sends the waiting event first", () => {
+    vi.useFakeTimers();
+    const { rows } = threeRows();
+    act(() => rows[0].focus());
+    fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+    fireEvent.keyDown(rows[1], { key: "Enter" });
+    expect(selectLogs()).toEqual([
+      { trial: "A", id: 2, years: 100000, selected: true },
+      { trial: "A", id: 2, years: 100000, selected: false },
+    ]);
   });
 });
 

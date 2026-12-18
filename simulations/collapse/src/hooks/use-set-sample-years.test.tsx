@@ -12,6 +12,7 @@ vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => ({
 
 import { TIMELINE_VALUES } from "../model/timeline";
 import { createRootStore, RootStoreProvider } from "../stores/root-store";
+import { logLater } from "./deferred-log";
 import { useSetSampleYears } from "./use-set-sample-years";
 
 const LAST = TIMELINE_VALUES.length - 1;
@@ -30,6 +31,16 @@ beforeEach(() => {
 });
 
 describe("useSetSampleYears", () => {
+  it("sends a waiting keyboard selection's event before sample_years_set", () => {
+    const { result } = setup();
+    logLater("sample_selected", () => logEvent("sample_selected", { trial: "A" }));
+    act(() => result.current.set(3, "slider"));
+    expect(logEvent.mock.calls.map(([name]) => name)).toEqual([
+      "sample_selected",
+      "sample_years_set",
+    ]);
+  });
+
   it("set writes the store and logs the change once", () => {
     const { store, result } = setup();
     store.ui.selectTrial("C");

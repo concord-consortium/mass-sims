@@ -103,31 +103,32 @@ test.describe("Timeline pointer input", () => {
 });
 
 test.describe("Data table", () => {
-  test("keyboard: Tab to a row, arrow down, select, delete; focus stays in place", async ({
-    page,
-  }) => {
+  test("keyboard: Tab to a row, arrow down, delete; selection follows focus", async ({ page }) => {
     for (const years of [200000, 100000, 0]) await collapse.sampleAt(years);
     // The last heading is the tab stop just before the first row.
     await collapse.sortButton("Weathered rock (mm)").focus();
     await page.keyboard.press("Tab");
     await expect(collapse.sampleRow(200000)).toBeFocused();
     await expect(collapse.sampleRow(200000)).toHaveClass(/\bkb-focus\b/);
+    await expect(collapse.sampleRow(200000)).toHaveAttribute("aria-current", "true");
 
     await page.keyboard.press("ArrowDown");
     await expect(collapse.sampleRow(100000)).toBeFocused();
-    await page.keyboard.press("Enter");
     await expect(collapse.sampleRow(100000)).toHaveAttribute("aria-current", "true");
     // Selecting must not drop the keyboard ring.
     await expect(collapse.sampleRow(100000)).toHaveClass(/\bkb-focus\b/);
     await expect(collapse.crossSectionCaption).toHaveText("100,000 yr before collapse");
+    // Enter turns the selection off.
+    await page.keyboard.press("Enter");
+    await expect(collapse.sampleRow(100000)).not.toHaveAttribute("aria-current");
 
     await page.keyboard.press("ArrowRight");
     await expect(collapse.deleteButton(100000)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(collapse.tableRows).toHaveCount(2);
-    // Same position: the row that moved up into it, on its delete button.
+    // Same position: the row that moved up into it, on its delete button, which selects that row.
     await expect(collapse.deleteButton(0)).toBeFocused();
-    await expect(collapse.crossSectionCaption).toHaveCount(0);
+    await expect(collapse.crossSectionCaption).toHaveText("0 yr before collapse");
   });
 
   test("a click focuses a row without the keyboard ring", async () => {

@@ -4,12 +4,12 @@ import {
   type TrialLetter,
   TrialResetButton,
   useAnnounce,
-  useLogEvent,
   useScrollSelectedTrialIntoView,
   useTrialsKeyboardNav,
 } from "@concord-consortium/mass-sims-shared";
 import { observer } from "mobx-react-lite";
 import type { CSSProperties } from "react";
+import { useLogEventInOrder } from "../../hooks/deferred-log";
 import { useStores } from "../../stores/root-store";
 import type { CollapseTrialLetter } from "../../trial-conditions";
 import { TrialCardBody, trialAriaLabel } from "./trial-card-body";
@@ -23,7 +23,8 @@ import "./trials-panel.scss";
  */
 export const TrialsPanel = observer(function TrialsPanel() {
   const store = useStores();
-  const logEvent = useLogEvent();
+  // Sends a waiting keyboard selection's event first (see `logLater`).
+  const logEvent = useLogEventInOrder();
   const announce = useAnnounce();
   const selectedLetter = store.ui.selectedTrialLetter;
   const listRef = useScrollSelectedTrialIntoView<HTMLDivElement>(selectedLetter);

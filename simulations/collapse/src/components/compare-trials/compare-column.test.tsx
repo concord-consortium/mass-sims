@@ -10,6 +10,7 @@ vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => ({
   useAnnounce: () => announce,
 }));
 
+import { KEYBOARD_LOG_DELAY } from "../../hooks/deferred-log";
 import { TIMELINE_VALUES } from "../../model/timeline";
 import {
   createRootStore,
@@ -171,6 +172,8 @@ describe("CompareTrials columns — linking and pinning", () => {
     Array.from(view.container.querySelectorAll<HTMLElement>("tr[data-linked]")).map(
       (r) => r.dataset.rowKey,
     );
+  const pinLogs = () =>
+    logEvent.mock.calls.filter(([name]) => name === "compare_year_pinned").map(([, p]) => p);
   const pinned = (view: ReturnType<typeof render>) =>
     Array.from(view.container.querySelectorAll<HTMLElement>('tr[aria-current="true"]')).map(
       (r) => r.dataset.rowKey,
@@ -197,6 +200,63 @@ describe("CompareTrials columns — linking and pinning", () => {
     fireEvent.click(rows(view, "B")[0]);
     expect(pinned(view)).toEqual([]);
     expect(announce).toHaveBeenLastCalledWith("Pin cleared.");
+  });
+
+  it("keyboard focus pins without announcing, and logs once where the student stops", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, view } = setup(seed);
+      const [a0, a1] = rows(view, "A");
+      // Focus with no key first: not a keyboard arrival, so the pin carried in stays.
+      act(() => a0.focus());
+      expect(store.ui.pinnedYear).toBe(100000);
+      fireEvent.keyDown(a0, { key: "ArrowDown" });
+      expect(store.ui.pinnedYear).toBe(50000);
+      fireEvent.keyDown(a1, { key: "ArrowUp" });
+      expect(store.ui.pinnedYear).toBe(0);
+      expect(pinned(view)).toEqual(["A:1", "B:1"]);
+      expect(announce).not.toHaveBeenCalled();
+      expect(pinLogs()).toEqual([]);
+      act(() => vi.advanceTimersByTime(KEYBOARD_LOG_DELAY));
+      expect(pinLogs()).toEqual([{ trial: "C", years: 0, pinned: true, trials: ["A", "B"] }]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("Enter on a row pinned by focus clears the pin, after sending the waiting event", () => {
+    const { store, view } = setup(seed);
+    const [a0, a1] = rows(view, "A");
+    act(() => a0.focus());
+    fireEvent.keyDown(a0, { key: "ArrowDown" });
+    fireEvent.keyDown(a1, { key: "Enter" });
+    expect(store.ui.pinnedYear).toBeNull();
+    expect(pinLogs()).toEqual([
+      { trial: "C", years: 50000, pinned: true, trials: ["A"] },
+      { trial: "C", years: 50000, pinned: false, trials: ["A"] },
+    ]);
+  });
+
+  it("a return from another window after Enter clears the pin does not pin again", () => {
+    const { store, view } = setup(seed);
+    const [a0, a1] = rows(view, "A");
+    act(() => a0.focus());
+    fireEvent.keyDown(a0, { key: "ArrowDown" });
+    fireEvent.keyDown(a1, { key: "Enter" });
+    expect(store.ui.pinnedYear).toBeNull();
+    act(() => a1.blur());
+    fireEvent.blur(window);
+    act(() => a1.focus());
+    expect(store.ui.pinnedYear).toBeNull();
+  });
+
+  it("a click pins once: its focus does not pin first", () => {
+    const { store, view } = setup(seed);
+    const [a0] = rows(view, "A");
+    fireEvent.pointerDown(a0);
+    act(() => a0.focus());
+    fireEvent.click(a0);
+    expect(store.ui.pinnedYear).toBe(0);
   });
 
   it("Enter and Space on a row pin its year", () => {

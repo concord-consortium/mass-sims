@@ -18,9 +18,10 @@ interface CompareRowProps {
 }
 
 /**
- * One sample in a trial's column. Hovering it links every row with the same year; pressing it, or
- * Enter or Space, pins that year. Pinned rows use `aria-current`, as the data table's selected row
- * does, and take its fill and marker.
+ * One sample in a trial's column. Hovering it links every row with the same year. Keyboard focus
+ * pins that year (see `useCompareKeyboardNav`); pressing it, or Enter or Space, turns the pin on or
+ * off. Pinned rows use `aria-current`, as the data table's selected row does, and take its fill
+ * and marker.
  */
 export function CompareRow({
   sample,

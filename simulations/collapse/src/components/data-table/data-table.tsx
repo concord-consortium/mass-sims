@@ -1,5 +1,6 @@
 import { observer } from "mobx-react-lite";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { flushLog } from "../../hooks/deferred-log";
 import { useSampleActions } from "../../hooks/use-sample-actions";
 import { sortedSamples } from "../../model/sort-samples";
 import { useStores } from "../../stores/root-store";
@@ -24,7 +25,7 @@ export const DataTable = observer(function DataTable() {
   const trial = store.activeTrial;
   const letter = ui.selectedTrialLetter;
   const conditions = TRIAL_CONDITIONS[letter as CollapseTrialLetter];
-  const { selectSample, deleteSample, cycleSort } = useSampleActions();
+  const { selectSample, selectSampleOnFocus, deleteSample, cycleSort } = useSampleActions();
   const selectedId = store.selectedSample?.id;
   const rows = sortedSamples(trial.samples, ui.sort);
   const count = trial.sampleCount;
@@ -41,7 +42,14 @@ export const DataTable = observer(function DataTable() {
   useLayoutEffect(() => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
   }, [letter]);
-  const { rememberFocus } = useRowKeyboardNav(tbodyRef, headRowRef, scrollerRef, count);
+  const { rememberFocus } = useRowKeyboardNav(tbodyRef, headRowRef, scrollerRef, count, (row) => {
+    const sample = rows[rowKeys.indexOf(row.dataset.rowKey ?? "")];
+    if (sample) selectSampleOnFocus(sample.id);
+  });
+  // A keyboard selection's log event waits (see `logLater`). Send it before the trial changes or
+  // the table goes away.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `letter` is the intended trigger.
+  useEffect(() => flushLog, [letter]);
   useRowFlip(tbodyRef, scrollerRef, letter, rowKeys);
 
   return (

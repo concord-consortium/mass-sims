@@ -1,7 +1,8 @@
 import { observer } from "mobx-react-lite";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import CloseIcon from "../../assets/close-icon.svg?react";
 import CompareIcon from "../../assets/compare-icon.svg?react";
+import { flushLog } from "../../hooks/deferred-log";
 import { useCompareActions } from "../../hooks/use-compare-actions";
 import { useStores } from "../../stores/root-store";
 import { COLLAPSE_TRIAL_LETTERS } from "../../trial-conditions";
@@ -27,7 +28,7 @@ export const CompareTrials = observer(function CompareTrials() {
   const gridRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const store = useStores();
-  const { closeCompare } = useCompareActions();
+  const { closeCompare, pinOnFocus } = useCompareActions();
   // The year under the pointer, and the year of the row with keyboard focus. Rows with the linked
   // year get the hover background in every column. Two values, so that a pointer leaving a row
   // gives the highlight back to the focused row instead of clearing it.
@@ -37,7 +38,9 @@ export const CompareTrials = observer(function CompareTrials() {
   const allEmpty = !store.hasAnyProgress;
   useDialogLifecycle(rootRef, { initialFocus: closeRef, opener: ".collapse-compare-button" });
   useFocusTrap(rootRef);
-  useCompareKeyboardNav(gridRef, setFocusedYear);
+  useCompareKeyboardNav(gridRef, setFocusedYear, pinOnFocus);
+  // A keyboard pin's log event waits (see `logLater`). Send it before the view closes.
+  useEffect(() => flushLog, []);
   // Scrollbar room in every column or in none: kept once any column scrolls, so the four tables
   // stay one width and their values line up across trials. It cannot flip back and forth: the room
   // narrows the columns but not their rows, so no column starts or stops scrolling because of it.

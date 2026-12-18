@@ -20,11 +20,14 @@ const ROWS = "tbody.collapse-rows > tr";
  *   enters the column's first row.
  *
  * A row focused with the keyboard links its year in every column (`onLinkYear`), as hovering it
- * does.
+ * does, and pins that year (`onPinYear`), as the data table's selection follows focus. This
+ * includes a row reached by ArrowLeft / ArrowRight, so a sideways move pins the year of the row it
+ * lands on.
  */
 export function useCompareKeyboardNav(
   gridRef: RefObject<HTMLElement | null>,
   onLinkYear: (years: number | null) => void,
+  onPinYear: (years: number) => void,
 ) {
   const kbNav = useKeyboardModality(gridRef);
   const lastHead = useRef<HTMLElement | null>(null);
@@ -32,6 +35,8 @@ export function useCompareKeyboardNav(
   const crossing = useRef(false);
   const onLinkYearRef = useRef(onLinkYear);
   onLinkYearRef.current = onLinkYear;
+  const onPinYearRef = useRef(onPinYear);
+  onPinYearRef.current = onPinYear;
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -123,8 +128,10 @@ export function useCompareKeyboardNav(
       if (!isRow(target)) return;
       const column = target.closest(COLUMN);
       if (column && !crossing.current) goal.current = rowsOf(column).indexOf(target);
-      // Not after a click: the highlight would stay on that year after the pointer left the row.
+      // Not after a click: the highlight would stay on that year after the pointer left the row,
+      // and the row's click handler does the pinning.
       onLinkYearRef.current(kbNav.current ? Number(target.dataset.year) : null);
+      if (kbNav.current) onPinYearRef.current(Number(target.dataset.year));
     };
     const onFocusOut = (e: FocusEvent) => {
       if (!isRow(e.relatedTarget as Element | null)) onLinkYearRef.current(null);

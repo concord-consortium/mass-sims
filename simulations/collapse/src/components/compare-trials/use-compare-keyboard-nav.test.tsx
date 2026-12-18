@@ -204,6 +204,21 @@ describe("CompareColumn pin reveal", () => {
     ]);
   });
 
+  it("arrowing pins each row's year, and scrolls only the columns without focus", () => {
+    const { store, view } = setup();
+    const [a0, a1] = rows(view, 0);
+    a0.focus();
+    smoothScrollIntoView.mockClear();
+    press(a0, "ArrowDown");
+    expect(store.ui.pinnedYear).toBe(100000);
+    expect(smoothScrollIntoView.mock.calls.map(([row]) => row.dataset.rowKey)).toEqual(["B:1"]);
+    // Straight across, past the empty column C, to D's second row.
+    press(a1, "ArrowRight");
+    press(rows(view, 1)[0], "ArrowRight");
+    expect(document.activeElement).toBe(rows(view, 3)[1]);
+    expect(store.ui.pinnedYear).toBe(50000);
+  });
+
   it("reveals the year carried in on opening", () => {
     const store = createRootStore({ rng: () => 0.5 });
     sample(store, "A", 200000, 100000);

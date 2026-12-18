@@ -2,6 +2,7 @@ import { useAnnounce, useLogEvent } from "@concord-consortium/mass-sims-shared";
 import { formatRate, formatWhole, isCollapsed } from "../model/erosion";
 import type { SortKey } from "../model/types";
 import { useStores } from "../stores/root-store";
+import { logLater, useLogEventInOrder } from "./deferred-log";
 
 /** Each column's name in the sort announcement: its heading without the unit. */
 export const SORT_NAMES: Record<SortKey, string> = {
@@ -20,7 +21,8 @@ const samplesWord = (n: number) => (n === 1 ? "sample" : "samples");
 export function useSampleActions() {
   const store = useStores();
   const { ui } = store;
-  const logEvent = useLogEvent();
+  const logEvent = useLogEventInOrder();
+  const logEventNow = useLogEvent();
   const announce = useAnnounce();
 
   const takeSample = () => {
@@ -66,6 +68,23 @@ export function useSampleActions() {
     announce(`Selected the sample at ${formatWhole(target.years)} years before collapse.`);
   };
 
+  /**
+   * Selects the sample `id` when keyboard focus reaches its row, so arrowing through the rows plays
+   * the cross sections as an animation. It never deselects. It does not announce: the screen reader
+   * already reads the row's label when focus lands on it. Its log event waits until the student
+   * stops on a row (see `logLater`).
+   */
+  const selectSampleOnFocus = (id: number) => {
+    const trial = ui.selectedTrialLetter;
+    if (store.selectedSample?.id === id) return;
+    const target = store.activeTrial.sampleById(id);
+    if (!target) return;
+    ui.selectSample(trial, id);
+    logLater("sample_selected", () =>
+      logEventNow("sample_selected", { trial, id, years: target.years, selected: true }),
+    );
+  };
+
   const deleteSample = (id: number) => {
     const trial = ui.selectedTrialLetter;
     const sample = store.activeTrial.sampleById(id);
@@ -93,5 +112,5 @@ export function useSampleActions() {
     );
   };
 
-  return { takeSample, selectSample, deleteSample, cycleSort };
+  return { takeSample, selectSample, selectSampleOnFocus, deleteSample, cycleSort };
 }

@@ -11,6 +11,7 @@ vi.mock("@concord-consortium/mass-sims-shared", async (importOriginal) => ({
   useLogEvent: () => logEvent,
 }));
 
+import { logLater } from "../../hooks/deferred-log";
 import {
   createRootStore,
   type RootStoreInstance,
@@ -136,6 +137,17 @@ describe("TrialsPanel — trial-list logging", () => {
     logEvent.mockReset();
     fireEvent.click(getAllByRole("option")[1]);
     expect(logEvent).toHaveBeenCalledWith("trial_selected", { trial: "B", previous: "A" });
+  });
+
+  it("sends a waiting keyboard selection's event before trial_selected", () => {
+    const { getAllByRole } = renderPanel(createRootStore());
+    logEvent.mockReset();
+    logLater("sample_selected", () => logEvent("sample_selected", { trial: "A" }));
+    fireEvent.click(getAllByRole("option")[1]);
+    expect(logEvent.mock.calls.map(([name]) => name)).toEqual([
+      "sample_selected",
+      "trial_selected",
+    ]);
   });
 
   it("emits nothing when the already-selected card is clicked (no-op skip)", () => {
