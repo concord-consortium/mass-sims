@@ -1,6 +1,6 @@
 {
   "name": "collapse",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Collapse! — which conditions form caves?",
   "massSims": {
@@ -37,7 +37,7 @@
     "check-ruler": "tsx scripts/check-ruler-alignment.ts"
   },
   "dependencies": {
-    "@concord-consortium/mass-sims-shared": "0.1.1",
+    "@concord-consortium/mass-sims-shared": "0.2.0",
     "mobx": "^6.16.1",
     "mobx-react-lite": "^4.1.1",
     "mobx-state-tree": "^7.2.0",
