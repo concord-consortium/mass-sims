@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { formatSimTime, simDurationSeconds } from "./sim-time";
 
 describe("simDurationSeconds", () => {
-  it("gives water and vinegar two minutes, and the bath two at each of its three steps", () => {
+  it("gives water and vinegar two minutes, and the bath two at each of its five steps", () => {
     for (const test of ["water", "vinegar"] as const) {
       expect(simDurationSeconds(test)).toBe(120);
     }
-    expect(simDurationSeconds("bath")).toBe(360);
+    expect(simDurationSeconds("bath")).toBe(600);
   });
 });
 

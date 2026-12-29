@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paint, stubFrames } from "../test-utils/frames";
-import { RUN_MS, TestTimer } from "./test-timer";
+import { runMs, TestTimer } from "./test-timer";
 
 beforeEach(stubFrames);
 
@@ -21,23 +21,22 @@ describe("TestTimer", () => {
     paint(0);
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
     // Half the real run time is half the sim span: 60 of the vinegar's 120 seconds.
-    paint(RUN_MS / 2);
+    paint(runMs("vinegar") / 2);
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "60");
   });
 
   it("stops at the full span rather than running past it", () => {
     const { getByRole } = render(<TestTimer test="vinegar" running={true} />);
     paint(0);
-    paint(RUN_MS * 3);
+    paint(runMs("vinegar") * 3);
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "120");
   });
 
-  it("scales the same seven seconds to the bath's longer span", () => {
+  it("counts out the bath's longer span", () => {
     const { getByRole } = render(<TestTimer test="bath" running={true} />);
     paint(0);
-    paint(RUN_MS / 2);
-    // Seven real seconds either way; the bath's six minutes are just counted in bigger numbers.
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "180");
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 min of 6 min");
+    paint(runMs("bath") / 2);
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "300");
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuetext", "5 min of 10 min");
   });
 });

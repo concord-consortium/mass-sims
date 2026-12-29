@@ -5,22 +5,28 @@ import type { TestId } from "../model/tests";
 
 import "./test-timer.scss";
 
-/** Wall-clock time a test takes to run, whatever span of sim time it stands for. */
-export const RUN_MS = 7000;
+/**
+ * Wall-clock time a test takes to run, whatever span of sim time it stands for. The bath gets
+ * longer because each of its steps needs time to be seen.
+ */
+export function runMs(test: TestId): number {
+  return test === "bath" ? 10_000 : 7000;
+}
 
 /**
  * How far through its run a test is, 0 to 1. Starts from zero on mount, so anything that reads
  * it shares the timer's `key` and is replaced with it.
  */
-export function useRunProgress(running: boolean): number {
+export function useRunProgress(test: TestId, running: boolean): number {
+  const durationMs = runMs(test);
   const [elapsedMs, setElapsedMs] = useState(0);
   useFrameLoop(
     (deltaMs) => {
-      setElapsedMs((ms) => Math.min(RUN_MS, ms + deltaMs));
+      setElapsedMs((ms) => Math.min(durationMs, ms + deltaMs));
     },
-    running && elapsedMs < RUN_MS,
+    running && elapsedMs < durationMs,
   );
-  return elapsedMs / RUN_MS;
+  return elapsedMs / durationMs;
 }
 
 export interface TestTimerProps {
@@ -30,9 +36,9 @@ export interface TestTimerProps {
 }
 
 /**
- * The bar that counts a test out. It always takes seven real seconds to fill, while the number
- * beside it counts whatever span of sim time the test stands for — two minutes in the vinegar,
- * six in the bath. Showing both is what keeps the compression honest rather than
+ * The bar that counts a test out. It takes several real seconds to fill, while the number beside
+ * it counts whatever span of sim time the test stands for — two minutes in the vinegar, ten in
+ * the bath. Showing both is what keeps the compression honest rather than
  * hidden: the student can see that the clock on screen is not the clock in the story.
  *
  * It hangs off the top of the bench the whole time rather than appearing for a run, so a student
@@ -44,7 +50,7 @@ export interface TestTimerProps {
  */
 export function TestTimer({ test, running }: TestTimerProps) {
   const total = simDurationSeconds(test);
-  const progress = useRunProgress(running);
+  const progress = useRunProgress(test, running);
 
   return (
     <div className="test-timer">

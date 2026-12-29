@@ -1,20 +1,35 @@
-import { Button } from "@concord-consortium/mass-sims-shared";
+import { Button, useFrameLoop } from "@concord-consortium/mass-sims-shared";
 import clsx from "clsx";
-import { BATH_STEPS, bathMeltStep, lastSeen, massPartWay, observe } from "../model/observe";
+import { useState } from "react";
+import {
+  BATH_STEPS,
+  bathMeltStep,
+  currentMass,
+  examine,
+  formatMass,
+  observe,
+  ROOM_TEMPERATURE,
+} from "../model/observe";
 import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId, startingMass } from "../model/substances";
 import type { TestId } from "../model/tests";
-import type { Trial } from "../model/trial";
+import type { LumpRecord, Trial } from "../model/trial";
 import { TestPicker } from "./test-picker";
-import { RUN_MS, TestTimer, useRunProgress } from "./test-timer";
+import { runMs, TestTimer, useRunProgress } from "./test-timer";
 
 import "./test-lab.scss";
+
+/**
+ * Where the lump on the bench is: on the scale, in the apparatus for its test, or on its way
+ * back to the scale to be weighed again.
+ */
+export type Stage = "resting" | "testing" | "returning";
 
 export interface TestLabProps {
   trial: Trial;
   /** The lump on the bench, spent or not, or null when the tray has not been used yet. */
   selectedLump: LumpId | null;
   test: TestId;
-  running: boolean;
+  stage: Stage;
   /** Changes whenever the meter should start over — a new run, or a reset of the lump's test. */
   timerEpoch: number;
   /** The most recent observation's caption, cleared when a different lump comes to the bench. */
@@ -28,11 +43,14 @@ export interface TestLabProps {
 
 /**
  * The Test Lab: the bench, with the test picker down its right side. One lump at a time stands
- * on the bench with the apparatus for the chosen test, and a caption laid over it for whatever
- * was last observed.
+ * on the scale, with the apparatus for the chosen test beside it, and a caption laid over the
+ * bench for whatever was last observed.
  *
- * Look and feel sits on the counter where the lump rests, and stays there when the lump
- * goes to the apparatus; it is free, so it is never part of the test area. Run and Reset Test share the bench's bottom-right corner: once a lump's test
+ * The scale only ever weighs the bare lump. A test takes the lump off it, leaving it at zero,
+ * and brings back whatever is left to be weighed again; the apparatus never touches the scale.
+ *
+ * Look and feel stays on the counter when the lump goes to the apparatus; it is free, so it
+ * is never part of the test area. Run and Reset Test share the bench's bottom-right corner: once a lump's test
  * has run, Reset replaces Run, because the lump has nothing left to test.
  *
  * A spent lump stays here until a different one is picked, which is the window in which it can
@@ -42,7 +60,7 @@ export function TestLab({
   trial,
   selectedLump,
   test,
-  running,
+  stage,
   timerEpoch,
   message,
   onTestChange,
@@ -52,8 +70,14 @@ export function TestLab({
 }: TestLabProps) {
   const record = selectedLump ? trial.lumps[selectedLump] : null;
   const substance = selectedLump ? LUMP_ASSIGNMENT[selectedLump] : null;
-  const resting = substance && record ? lastSeen(substance, record) : "unknown";
   const spent = record?.result != null;
+  const running = stage !== "resting";
+  // What its test does to the lump, played in the apparatus and then left standing on the scale.
+  const outcome =
+    substance && record?.result ? observe(substance, record.result.test).visual : "none";
+  // A dissolved lump doesn't come back: the scale stands empty.
+  const gone = outcome === "dissolving" && stage !== "testing";
+  const look = substance && record?.examined.before ? examine(substance).visual : "unknown";
 
   const timerKey = `${timerEpoch}:${test}`;
 
@@ -67,19 +91,35 @@ export function TestLab({
           ) : (
             <>
               <div className={clsx("apparatus", `tool-${test}`)} aria-hidden="true">
-                {test === "bath" ? <BathDial key={timerKey} running={running} /> : null}
+                {test === "bath" ? <HotPlate key={timerKey} running={running} /> : null}
                 <span className="tool-label">{TOOL_LABELS[test]}</span>
               </div>
-              {/* Staged means "at the apparatus": the lump travels there on Run and stays once
-                  its test is spent, so the bench still reads as a record afterwards. */}
-              <div className={clsx("bench-lump", { staged: running || spent })}>
-                <span className="bench-letter">Sample {selectedLump}</span>
-                <span
-                  className={clsx("bench-blob", `visual-${resting}`)}
-                  style={meltDelay(substance, record?.result?.test)}
-                  aria-hidden="true"
-                />
-              </div>
+              {test === "bath" ? (
+                <div className={clsx("bath-dish", spent && stage)} aria-hidden="true">
+                  {/* Stands in for the lump while the dish is carried and turned over. */}
+                  <span
+                    className={clsx("bench-blob", `visual-${look}`, {
+                      pool: outcome === "melting",
+                    })}
+                  />
+                </div>
+              ) : null}
+              {gone ? null : (
+                <div
+                  // A different lump, or the same one handed back by a reset, arrives afresh.
+                  key={`${selectedLump}:${spent}`}
+                  className={clsx("bench-lump", spent ? stage : "arriving", `outcome-${outcome}`, {
+                    tipped: record?.result?.test === "bath",
+                  })}
+                >
+                  <span className="bench-letter">Sample {selectedLump}</span>
+                  <span
+                    className={clsx("bench-blob", `visual-${look}`)}
+                    style={meltDelay(substance, record?.result?.test)}
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
             </>
           )}
           <TestTimer
@@ -88,8 +128,7 @@ export function TestLab({
             test={test}
             running={running}
           />
-          {/* One row along the counter, so the scale keeps to the gap between the buttons
-              however wide the bench is. */}
+          <Scale key={`${selectedLump}:${timerEpoch}`} {...weighing(selectedLump, record, stage)} />
           <div className="bench-counter">
             {selectedLump === null ? (
               <span />
@@ -103,13 +142,6 @@ export function TestLab({
                 <span aria-hidden="true">🔍</span> Look and feel
               </Button>
             )}
-            <Scale
-              key={timerKey}
-              substance={substance}
-              before={selectedLump === null ? null : startingMass(selectedLump)}
-              test={record?.result?.test ?? null}
-              running={running}
-            />
             {spent ? (
               <Button onPress={onResetTest} isDisabled={running}>
                 Reset Test
@@ -135,79 +167,102 @@ export function TestLab({
 /** What the drawn apparatus is called, for the student and for the placeholder art's caption. */
 const TOOL_LABELS: Record<TestId, string> = {
   water: "beaker of water",
-  vinegar: "tube of vinegar",
+  // Open, which is why a fizzing lump can lose mass: the gas escapes.
+  vinegar: "open tube of vinegar",
   bath: "dry dish in a warm bath",
   handle: "",
 };
 
 /**
- * The bath's temperatures as written on the instrument, the current one lit as the run steps
- * through them. Keyed with the timer, so a new run or a reset starts it from cold.
+ * The hot plate the bath stands on, its reading stepping up from room temperature and back down
+ * to it as the run goes. Keyed with the timer, so a new run or a reset starts it over.
  */
-function BathDial({ running }: { running: boolean }) {
-  const progress = useRunProgress(running);
-  const current =
-    progress === 0
-      ? null
-      : Math.min(BATH_STEPS.length - 1, Math.floor(progress * BATH_STEPS.length));
+function HotPlate({ running }: { running: boolean }) {
+  const progress = useRunProgress("bath", running);
+  const step = Math.min(BATH_STEPS.length - 1, Math.floor(progress * BATH_STEPS.length));
+  const temperature = BATH_STEPS[step];
   return (
-    <span className="bath-dial">
-      {BATH_STEPS.map((temp, i) => (
-        <span key={temp} className={clsx({ current: i === current })}>
-          {temp} °C
-        </span>
-      ))}
-    </span>
+    <>
+      <span className="hot-plate">
+        <span className="plate-reading">{temperature} °C</span>
+      </span>
+      <span className="bath-phase">
+        {temperature === ROOM_TEMPERATURE ? "Room temperature" : "Warming"}
+      </span>
+    </>
   );
 }
 
-interface ScaleProps {
-  substance: SubstanceId | null;
-  /** The lump's mass before any test, or null with nothing on the bench. */
-  before: number | null;
-  /** The lump's test, once it has been run. */
-  test: TestId | null;
-  running: boolean;
+interface Weighing {
+  from: number;
+  to: number;
+  /** How long the lump takes to reach the scale, before which the reading stays at `from`. */
+  delayMs: number;
 }
 
-/**
- * A digital scale built into the counter, reading the lump on the bench. During a run the reading
- * follows the reaction as the bench draws it. Keyed with the timer, so a new run starts it from
- * the beginning.
- */
-function Scale({ substance, before, test, running }: ScaleProps) {
-  const progress = useRunProgress(running);
-  let reading = "—";
-  if (substance !== null && before !== null) {
-    const reacted = test === null ? 0 : running ? reactedBy(substance, test, progress) : 1;
-    reading =
-      test === null ? before.toFixed(1) : massPartWay(substance, test, before, reacted).toFixed(1);
+/** What the scale goes through at each stage: a lump landing on it, leaving it, or neither. */
+function weighing(lump: LumpId | null, record: LumpRecord | null, stage: Stage): Weighing {
+  if (lump === null || record === null) return { from: 0, to: 0, delayMs: 0 };
+  const now = currentMass(lump, record);
+  if (record.result === null) return { from: 0, to: now, delayMs: ARRIVE_MS };
+  switch (stage) {
+    case "testing":
+      return { from: startingMass(lump), to: 0, delayMs: 0 };
+    case "returning":
+      return { from: 0, to: now, delayMs: landingMs(record.result.test) };
+    case "resting":
+      return { from: now, to: now, delayMs: 0 };
   }
+}
+
+/** The digital scale in the middle of the bench, its platform the place where the lump rests. */
+function Scale(weighing: Weighing) {
+  const { from, to, delayMs } = weighing;
   return (
-    // Announcing every frame of a run would drown a screen reader; it hears where the run ends.
-    <output className="bench-scale" aria-label="Scale" aria-live={running ? "off" : "polite"}>
-      {reading} g
+    <div className="bench-scale">
+      <Reading key={`${from}:${to}`} from={from} to={to} delayMs={delayMs} />
+    </div>
+  );
+}
+
+function Reading({ from, to, delayMs }: Weighing) {
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const endMs = delayMs + SETTLE_MS;
+  const settling = from !== to && elapsedMs < endMs;
+  useFrameLoop((deltaMs) => setElapsedMs((ms) => Math.min(endMs, ms + deltaMs)), settling);
+  const settled = settling ? Math.max(0, (elapsedMs - delayMs) / SETTLE_MS) : 1;
+  return (
+    // Announcing every frame would drown a screen reader; it hears where the reading settles.
+    <output className="scale-reading" aria-label="Scale" aria-live={settling ? "off" : "polite"}>
+      {formatMass(from + (to - from) * settled)}
     </output>
   );
 }
 
-/**
- * How far the reaction has got `progress` of the way through the run. A dissolving lump is gone
- * when its animation ends; fizzing carries on until the run does. Either starts once the lump
- * has reached the apparatus.
- */
-function reactedBy(substance: SubstanceId, test: TestId, progress: number): number {
-  const endMs = observe(substance, test).visual === "dissolving" ? TRAVEL_MS + DISSOLVE_MS : RUN_MS;
-  return (progress * RUN_MS - TRAVEL_MS) / (endMs - TRAVEL_MS);
+// test-lab.scss animates the lump over the same times.
+/** From the tray onto the scale. */
+const ARRIVE_MS = 700;
+/** Between the scale and the apparatus, either way. */
+const TRAVEL_MS = 900;
+/** The reading takes this long to come to rest once the lump lands or lifts. */
+const SETTLE_MS = 400;
+
+/** The bath's dish is carried over, turned out above the scale and taken back. */
+const TIP_MS = 3200;
+/** When the lump drops out of the upturned dish and lands on the scale. */
+const TIP_LANDING_MS = 1800;
+
+/** How long after its test a lump gets back to the scale. */
+function landingMs(test: TestId): number {
+  return test === "bath" ? TIP_LANDING_MS : TRAVEL_MS;
 }
 
-/** The lump travels for this long before its outcome starts to play. */
-const TRAVEL_MS = 800;
+/** From the end of a test until the lump has been weighed again and the bench is still. */
+export function returnMs(test: TestId): number {
+  return test === "bath" ? TIP_MS : TRAVEL_MS + SETTLE_MS;
+}
 
-/** How long a lump takes to dissolve away; `lump-dissolve` in test-lab.scss runs for this long. */
-const DISSOLVE_MS = 1700;
-
-/** A bath melt waits for the step it happens at, so the lump runs as that temperature lights. */
+/** A lump melts at the bath step it happens at, and hardens again at the last one. */
 function meltDelay(
   substance: SubstanceId | null,
   test: TestId | undefined,
@@ -215,5 +270,7 @@ function meltDelay(
   if (!substance || test !== "bath") return undefined;
   const step = bathMeltStep(substance);
   if (step === null) return undefined;
-  return { animationDelay: `${TRAVEL_MS + (step * RUN_MS) / BATH_STEPS.length}ms` };
+  const stepMs = runMs("bath") / BATH_STEPS.length;
+  // One delay each for lump-melt and lump-harden.
+  return { animationDelay: `${step * stepMs}ms, ${(BATH_STEPS.length - 1) * stepMs}ms` };
 }

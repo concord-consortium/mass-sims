@@ -2,9 +2,40 @@
 
 // How deep the worktop is. Everything that stands on the counter is anchored to this, so the
 // equipment and the lump share one floor rather than each guessing at it. Deep enough to hold
-// a full-height button, since Look and feel, the scale and Run all sit on it.
+// a full-height button, since Look and feel and Run sit on it.
 $counter-height: 56px;
 $counter-button-inset: 6px;
+
+// The scale stands in the middle of the bench, with the equipment off to its right.
+$scale-center: 46%;
+$scale-height: 36px;
+$platform-height: $counter-height + $scale-height;
+$apparatus-width: 112px;
+$apparatus-center: calc(100% - 60px);
+$plate-height: 32px;
+
+// A melted lump, flattened and spread.
+$pool: scaleY(0.28) scaleX(1.6);
+// Runny while it is hot, solid once it is back at room temperature.
+$pool-liquid: rgba(236, 184, 40, 0.75);
+$pool-solid: #e9e2c4;
+
+@mixin digital-reading {
+  display: block;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #1f2a1f;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin hardened-pool {
+  transform: $pool;
+  background: $pool-solid;
+  border-color: #8f8456;
+}
 
 .test-lab {
   background: #fff;
@@ -35,7 +66,8 @@ $counter-button-inset: 6px;
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 230px;
+  // Room for a lump to be carried over the tallest vessel without passing behind the caption.
+  min-height: 300px;
   border: 1px solid #c3d2e3;
   border-radius: 5px;
   background: linear-gradient(
@@ -43,6 +75,17 @@ $counter-button-inset: 6px;
     #c9b08a calc(100% - #{$counter-height})
   );
   overflow: hidden;
+
+  // Where a lump stands inside a vessel, and how high it is carried to clear the rim. The bath
+  // is higher on both counts because it stands on the hot plate.
+  --vessel-floor: #{$counter-height + 6px};
+  --carry-height: #{$counter-height + 76px};
+
+  .bath-dish,
+  .bench-lump.tipped {
+    --vessel-floor: #{$counter-height + $plate-height + 6px};
+    --carry-height: #{$counter-height + $plate-height + 68px};
+  }
 
   &.running {
     box-shadow: inset 0 0 0 3px rgba(74, 127, 193, 0.35);
@@ -62,15 +105,15 @@ $counter-button-inset: 6px;
 // before any real art lands. Vessels stand on the counter like the lump does.
 .apparatus {
   position: absolute;
-  left: 50%;
+  left: $apparatus-center;
   bottom: $counter-height;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column-reverse; // label above the equipment, which is bottom-anchored
   align-items: center;
   gap: 3px;
-  width: 136px;
-  // Above the lump, with translucent vessels, so a staged lump reads as being inside.
+  width: $apparatus-width;
+  // Above a lump resting on the scale, below one that is in the vessel.
   z-index: 2;
   pointer-events: none;
 
@@ -94,6 +137,10 @@ $counter-button-inset: 6px;
     background: linear-gradient(rgba(253, 246, 227, 0.55) 0 30%, rgba(236, 223, 174, 0.6) 31%);
   }
 
+  &.tool-bath {
+    padding-bottom: $plate-height;
+  }
+
   &.tool-bath::before {
     width: 94px;
     height: 58px;
@@ -101,19 +148,100 @@ $counter-button-inset: 6px;
     background: linear-gradient(rgba(230, 244, 255, 0.5) 0 30%, rgba(169, 212, 245, 0.6) 31%);
   }
 
-  // The dry inner dish the lump sits in, standing in the water and rising clear of it.
-  &.tool-bath::after {
-    content: "";
-    position: absolute;
-    bottom: 4px;
-    left: 50%;
+}
+
+// The dry inner dish the lump sits in, standing in the water and rising clear of it. After the
+// test it is what the lump is brought back in: turned over just above the scale, so the lump
+// drops out onto the platform and the dish itself is never weighed.
+.bath-dish {
+  position: absolute;
+  left: $apparatus-center;
+  bottom: var(--vessel-floor);
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 62px;
+  height: 50px;
+  transform: translateX(-50%);
+  border: 2px solid #7fa8cf;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+
+  .bench-blob {
+    margin: 0;
+    opacity: 0;
+  }
+
+  &.returning {
+    animation: dish-tip 3200ms ease-in-out;
+
+    .bench-blob {
+      animation: dish-contents 3200ms step-end;
+    }
+  }
+}
+
+// The times match TIP_MS and TIP_LANDING_MS in test-lab.tsx: the lump leaves the dish at 50% and
+// lands at 56%.
+@keyframes dish-tip {
+  12% {
+    left: $apparatus-center;
+    bottom: var(--carry-height);
     transform: translateX(-50%);
-    width: 58px;
-    height: 48px;
-    border: 2px solid #7fa8cf;
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-    background: rgba(255, 255, 255, 0.55);
+  }
+  28% {
+    left: $scale-center;
+    bottom: var(--carry-height);
+    transform: translateX(-50%);
+  }
+  42%,
+  58% {
+    left: $scale-center;
+    bottom: $platform-height + 12px;
+    transform: translateX(-50%) rotate(-180deg);
+  }
+  70% {
+    left: $scale-center;
+    bottom: var(--carry-height);
+    transform: translateX(-50%) rotate(-180deg);
+  }
+  88% {
+    left: $apparatus-center;
+    bottom: var(--carry-height);
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes dish-contents {
+  from {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes lump-drop {
+  from {
+    opacity: 0;
+    bottom: $platform-height + 34px;
+  }
+  50% {
+    opacity: 0;
+    bottom: $platform-height + 34px;
+    animation-timing-function: step-start;
+  }
+  50.1% {
+    opacity: 1;
+    bottom: $platform-height + 34px;
+    animation-timing-function: ease-in;
+  }
+  56% {
+    bottom: $platform-height;
   }
 }
 
@@ -122,39 +250,108 @@ $counter-button-inset: 6px;
   opacity: 0.75;
 }
 
-// The bath's temperatures, written on the instrument; the one it is at now lights up.
-.bath-dial {
-  display: flex;
-  gap: 6px;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
+// Under the bath, built like the scale; amber digits, so a temperature is not taken for a mass.
+.hot-plate {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 106px;
+  height: $plate-height;
+  padding: 3px 18px;
+  border-top: 5px solid #3c444d;
+  border-radius: 3px 3px 5px 5px;
+  background: #5b6673;
+}
 
-  span {
-    opacity: 0.45;
+.plate-reading {
+  @include digital-reading;
+  color: #ffb84d;
+  text-align: center;
+}
+
+.bath-phase {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+// The lump lives on the scale. Its position is its bottom center, moved by the keyframes below;
+// the times match ARRIVE_MS and TRAVEL_MS in test-lab.tsx.
+.bench-lump {
+  position: absolute;
+  left: $scale-center;
+  bottom: $platform-height;
+  z-index: 1;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &.arriving {
+    animation: lump-arrive 700ms ease-in-out;
   }
 
-  .current {
-    opacity: 1;
-    font-weight: 700;
+  &.testing {
+    left: $apparatus-center;
+    bottom: var(--vessel-floor);
+    // In front of the glass, whose tint would otherwise hide what is happening to it.
+    z-index: 3;
+    animation: lump-to-apparatus 900ms ease-in-out;
+  }
+
+  &.returning {
+    animation: lump-to-scale 900ms ease-in-out;
+  }
+
+  // The dish does the carrying; the lump appears as it drops out.
+  &.returning.tipped {
+    animation: lump-drop 3200ms linear;
   }
 }
 
-// Rests at the left of the counter and travels to the apparatus when a test is run.
-.bench-lump {
-  position: absolute;
-  left: 14px;
-  bottom: $counter-height;
-  z-index: 1;
-  text-align: center;
-  transition: left 700ms ease-in-out;
+// Up from the tray, over the platform, and down onto it.
+@keyframes lump-arrive {
+  from {
+    bottom: -45px;
+  }
+  65% {
+    bottom: $platform-height + 22px;
+  }
+}
 
-  &.staged {
-    left: calc(50% - 18px);
+// Over the rim of the vessel rather than through its side.
+@keyframes lump-to-apparatus {
+  from {
+    left: $scale-center;
+    bottom: $platform-height;
+  }
+  30% {
+    left: $scale-center;
+    bottom: var(--carry-height);
+  }
+  70% {
+    left: $apparatus-center;
+    bottom: var(--carry-height);
+  }
+}
+
+@keyframes lump-to-scale {
+  from {
+    left: $apparatus-center;
+    bottom: var(--vessel-floor);
+  }
+  30% {
+    left: $apparatus-center;
+    bottom: var(--carry-height);
+  }
+  70% {
+    left: $scale-center;
+    bottom: var(--carry-height);
   }
 }
 
 .bench-blob {
   display: block;
+  position: relative;
   width: 32px;
   height: 27px;
   border-radius: 4px;
@@ -163,24 +360,44 @@ $counter-button-inset: 6px;
   @include tray.lump-visual;
 }
 
-// On the bench a dissolving lump starts as a lump and goes away; the dashed empty box those
-// styles draw is the end state, which suits the thumbnails but not something being watched.
-.bench-blob.visual-dissolving {
-  background: #ededed;
-  border-style: solid;
+.bath-dish .bench-blob.pool {
+  @include hardened-pool;
 }
 
-// The outcome plays once the lump has arrived, so the delay is the travel time (the bench adds
-// more for a bath melt, to land on its step). Anything that neither dissolves nor melts simply
-// sits there, which is itself a result worth seeing.
-.bench-lump.staged .bench-blob {
-  &.visual-dissolving {
-    // Linear, so the size falls steadily as the scale's dissolving model has it.
-    animation: lump-dissolve 1700ms 800ms linear forwards;
+// The outcome plays once the lump has arrived, so the delay is the travel time (the bench sets
+// its own for a bath melt, to land on its step). Anything that neither dissolves, melts nor
+// fizzes simply sits there, which is itself a result worth seeing.
+.bench-lump.testing {
+  &.outcome-dissolving .bench-blob {
+    animation: lump-dissolve 3500ms 900ms linear forwards;
   }
 
-  &.visual-melting {
-    animation: lump-melt 1500ms 800ms ease-in forwards;
+  &.outcome-melting .bench-blob {
+    animation:
+      lump-melt 1500ms ease-in forwards,
+      lump-harden 800ms ease-out forwards;
+  }
+
+  &.outcome-fizzing .bench-blob::after {
+    content: "";
+    position: absolute;
+    inset: -22px 0 0;
+    background: radial-gradient(circle, #fff 0 1.5px, #5b93c7 1.6px 2.4px, transparent 2.5px) 0 0 /
+      9px 11px;
+    opacity: 0;
+    animation: lump-fizz 500ms 900ms linear infinite;
+  }
+}
+
+// What each outcome leaves behind, from the trip back to the scale onward.
+.bench-lump.returning,
+.bench-lump.resting {
+  &.outcome-melting .bench-blob {
+    @include hardened-pool;
+  }
+
+  &.outcome-fizzing .bench-blob {
+    background: radial-gradient(circle, #a9a9a9 0 1.5px, transparent 2px) 0 0 / 8px 7px, #ededed;
   }
 }
 
@@ -194,18 +411,44 @@ $counter-button-inset: 6px;
 // Flattens and spreads: it has run into a pool.
 @keyframes lump-melt {
   to {
-    transform: scaleY(0.16) scaleX(1.6);
+    transform: $pool;
+    background: $pool-liquid;
+    border-color: transparent;
+  }
+}
+
+@keyframes lump-harden {
+  to {
+    @include hardened-pool;
+  }
+}
+
+@keyframes lump-fizz {
+  from {
+    opacity: 1;
+    background-position: 0 0;
+  }
+  to {
+    opacity: 1;
+    background-position: 0 -11px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bench-lump {
-    transition: none;
+  .bench-lump,
+  .bath-dish,
+  .bath-dish .bench-blob {
+    animation: none !important;
   }
 
-  .bench-lump.staged .bench-blob {
-    animation-duration: 1ms;
-    animation-delay: 0ms;
+  .bench-lump.testing .bench-blob {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .bench-lump.testing .bench-blob::after {
+    opacity: 1 !important;
+    animation: none !important;
   }
 }
 
@@ -215,10 +458,14 @@ $counter-button-inset: 6px;
   margin-bottom: 2px;
   font-size: 11px;
   font-weight: 700;
+
+  // Inside a vessel it would be written across the glass.
+  .testing > & {
+    visibility: hidden;
+  }
 }
 
-// Look and feel, the scale and Run (or Reset Test) along the counter. Look and feel starts
-// below where the lump rests and stays put when the lump travels: examining is not a test.
+// Look and feel, and Run (or Reset Test), along the counter.
 .bench-counter {
   position: absolute;
   left: 14px;
@@ -233,15 +480,22 @@ $counter-button-inset: 6px;
 }
 
 .bench-scale {
-  min-width: 64px;
-  padding: 3px 8px;
-  border: 2px solid #4b4b4b;
-  border-radius: 4px;
-  background: #1f2a1f;
+  position: absolute;
+  left: $scale-center;
+  bottom: $counter-height;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 80px;
+  height: $scale-height;
+  padding: 4px 6px;
+  border-top: 5px solid #b4bcc6;
+  border-radius: 3px 3px 5px 5px;
+  background: #5b6673;
+}
+
+.scale-reading {
+  @include digital-reading;
   color: #9dff8a;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 

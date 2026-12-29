@@ -6,29 +6,42 @@
   opacity: 0.8;
 }
 
-.evidence-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.evidence-table {
+  width: 100%;
+  table-layout: fixed; // two equal columns, whichever has more to say
+  border-collapse: collapse;
   font-size: 12px;
+  line-height: 1.35;
 
-  li + li {
-    margin-top: 8px;
-    border-top: 1px solid #c8d6e6;
-    padding-top: 8px;
+  th,
+  td {
+    padding: 4px 6px;
+    border: 1px solid #c8d6e6;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: #1b3f7a;
+    color: #fff;
+  }
+
+  tbody th {
+    background: #eef4fa;
+  }
+
+  .evidence-mass td {
+    border-top-style: dotted;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.evidence-lump {
-  font-weight: 700;
-}
-
-.evidence-test {
-  font-weight: 700;
-}
-
 .evidence-note {
-  margin: 2px 0 0;
+  margin: 0;
+
+  & + & {
+    margin-top: 3px;
+  }
 }
 
 .evidence-head {

@@ -8,10 +8,10 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EvidencePanel } from "./components/evidence-panel";
 import { LumpTray } from "./components/lump-tray";
-import { TestLab } from "./components/test-lab";
-import { RUN_MS } from "./components/test-timer";
+import { returnMs, type Stage, TestLab } from "./components/test-lab";
+import { runMs } from "./components/test-timer";
 import { TrialCardBody } from "./components/trial-card-body";
-import { examine, observe } from "./model/observe";
+import { currentMass, examine, formatMass, observe } from "./model/observe";
 import type { SavedState } from "./model/saved-state";
 import { formatSimTime, simDurationSeconds } from "./model/sim-time";
 import type { LumpId } from "./model/substances";
@@ -43,7 +43,7 @@ export function App() {
   // The bench caption. Transient and never persisted, so a reload shows the Data column's
   // record rather than a stale one-off line.
   const [message, setMessage] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
+  const [stage, setStage] = useState<Stage>("resting");
   // Bumped whenever the meter should start over: a run, or a reset handing the lump back.
   // Running the same test twice would otherwise leave the bar sitting full.
   const [timerEpoch, setTimerEpoch] = useState(0);
@@ -82,48 +82,61 @@ export function App() {
     }));
   }, []);
 
+  // Whatever takes the lump off the bench ends its run; the result is already in the record.
+  const clearBench = useCallback(() => {
+    if (runTimer.current) clearTimeout(runTimer.current);
+    setStage("resting");
+    setSelectedLump(null);
+    setMessage(null);
+  }, []);
+
   const addTrial = useCallback(() => {
     const trial = makeEmptyTrial();
     logEvent("trial_started", {});
-    setSelectedLump(null);
-    setMessage(null);
+    clearBench();
     setState((prev) =>
       prev.trials.length >= TRIAL_LIMIT
         ? prev
         : { trials: [...prev.trials, trial], selectedId: trial.id },
     );
-  }, [logEvent]);
+  }, [clearBench, logEvent]);
 
-  const selectTrial = useCallback((id: string) => {
-    // A lump belongs to its trial, so the bench empties when the trial changes under it.
-    setSelectedLump(null);
-    setMessage(null);
-    setState((prev) => (prev.selectedId === id ? prev : { ...prev, selectedId: id }));
-  }, []);
+  const selectTrial = useCallback(
+    (id: string) => {
+      if (id === selectedId) return;
+      // A lump belongs to its trial, so the bench empties when the trial changes under it.
+      clearBench();
+      setState((prev) => ({ ...prev, selectedId: id }));
+    },
+    [clearBench, selectedId],
+  );
 
   const resetTrial = useCallback(
     (id: string) => {
       logEvent("trial_reset", {});
       updateTrial(id, clearTrial);
-      setSelectedLump(null);
-      setMessage(null);
+      clearBench();
     },
-    [logEvent, updateTrial],
+    [clearBench, logEvent, updateTrial],
   );
 
   // Picking a different lump clears the bench caption: it described the lump that just left,
   // and its record lives in the Data column now.
-  const pickLump = useCallback((lump: LumpId) => {
-    setSelectedLump(lump);
-    setMessage(null);
-  }, []);
+  const pickLump = useCallback(
+    (lump: LumpId) => {
+      clearBench();
+      setSelectedLump(lump);
+    },
+    [clearBench],
+  );
 
   const examineLump = useCallback(() => {
     if (!selectedLump) return;
     logEvent("lump_examined", { lump: selectedLump });
     updateTrial(selected.id, (t) => markExamined(t, selectedLump));
-    const prior = selected.lumps[selectedLump].result;
-    setMessage(examine(LUMP_ASSIGNMENT[selectedLump], prior).caption);
+    const record = selected.lumps[selectedLump];
+    const { caption } = examine(LUMP_ASSIGNMENT[selectedLump], record.result);
+    setMessage(`${caption} ${formatMass(currentMass(selectedLump, record))}.`);
   }, [logEvent, selected, selectedLump, updateTrial]);
 
   // Undoes just this lump's test, leaving it on the bench with its material back. Resetting a
@@ -145,14 +158,21 @@ export function App() {
     const result = observe(LUMP_ASSIGNMENT[selectedLump], test);
     const outcome = `${result.caption} (${formatSimTime(simDurationSeconds(test))})`;
     setMessage(RUNNING_MESSAGE);
-    setRunning(true);
+    setStage("testing");
     setTimerEpoch((n) => n + 1);
     if (runTimer.current) clearTimeout(runTimer.current);
     runTimer.current = setTimeout(() => {
-      setRunning(false);
-      // Only if the bench still shows this run: picking another lump mid-run cleared it.
-      setMessage((prev) => (prev === RUNNING_MESSAGE ? outcome : prev));
-    }, RUN_MS);
+      setStage("returning");
+      // The outcome waits until the lump has been weighed again.
+      runTimer.current = setTimeout(
+        () => {
+          setStage("resting");
+          setMessage(outcome);
+        },
+        // Nothing comes back from a lump that dissolved.
+        result.visual === "dissolving" ? 0 : returnMs(test),
+      );
+    }, runMs(test));
   }, [logEvent, selected.id, selectedLump, test, updateTrial]);
 
   return (
@@ -199,7 +219,7 @@ export function App() {
           trial={selected}
           selectedLump={selectedLump}
           test={test}
-          running={running}
+          stage={stage}
           timerEpoch={timerEpoch}
           message={message}
           onTestChange={setTest}
@@ -211,7 +231,7 @@ export function App() {
       </SimulationFrame.Simulation>
 
       <SimulationFrame.Data>
-        <EvidencePanel trial={selected} runningLump={running ? selectedLump : null} />
+        <EvidencePanel trial={selected} runningLump={stage !== "resting" ? selectedLump : null} />
       </SimulationFrame.Data>
     </SimulationFrame>
   );

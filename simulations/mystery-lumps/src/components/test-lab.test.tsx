@@ -2,8 +2,8 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyTest, makeEmptyTrial } from "../model/trial";
 import { paint, stubFrames } from "../test-utils/frames";
-import { TestLab } from "./test-lab";
-import { RUN_MS } from "./test-timer";
+import { returnMs, TestLab } from "./test-lab";
+import { runMs } from "./test-timer";
 
 beforeEach(stubFrames);
 afterEach(() => vi.unstubAllGlobals());
@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 const base = {
   trial: makeEmptyTrial(),
   test: "vinegar" as const,
-  running: false,
+  stage: "resting" as const,
   timerEpoch: 0,
   message: null,
   onTestChange: () => undefined,
@@ -33,20 +33,31 @@ describe("TestLab", () => {
     expect(getByText(/dry dish in a warm bath/i)).toBeInTheDocument();
   });
 
-  it("writes the bath's temperatures on it and lights each in turn as the run goes", () => {
+  it("reads the bath's temperature on its hot plate, up from room temperature and back down to it", () => {
     const { container, getByText } = render(
-      <TestLab {...base} selectedLump="Y" test="bath" running={true} />,
+      <TestLab {...base} selectedLump="Y" test="bath" stage="testing" />,
     );
-    const current = () => container.querySelector(".bath-dial .current")?.textContent ?? null;
-    expect(getByText("55 °C")).toBeInTheDocument();
+    const reached: (string | null)[] = [];
     paint(0);
-    expect(current()).toBeNull();
-    paint(RUN_MS * 0.1);
-    expect(current()).toBe("35 °C");
-    paint(RUN_MS * 0.5);
-    expect(current()).toBe("55 °C");
-    paint(RUN_MS);
-    expect(current()).toBe("65 °C");
+    for (let step = 0; step < 5; step++) {
+      paint(runMs("bath") * (step / 5 + 0.1));
+      reached.push(container.querySelector(".plate-reading")?.textContent ?? null);
+    }
+    expect(reached).toEqual(["20 °C", "35 °C", "55 °C", "65 °C", "20 °C"]);
+    expect(getByText("Room temperature")).toBeInTheDocument();
+  });
+
+  it("weighs a lump from the bath only once it has dropped out of its dish", () => {
+    const trial = applyTest(makeEmptyTrial(), "Y", "bath");
+    const { getByRole } = render(
+      <TestLab {...base} trial={trial} selectedLump="Y" test="bath" stage="returning" />,
+    );
+    const scale = getByRole("status", { name: "Scale" });
+    paint(0);
+    paint(1700);
+    expect(scale).toHaveTextContent("0.0 g");
+    paint(returnMs("bath"));
+    expect(scale).toHaveTextContent("35.6 g");
   });
 
   it("keeps a spent lump on the bench", () => {
@@ -73,13 +84,13 @@ describe("TestLab", () => {
   // zero without painting first would pass even if nothing reset it, since jsdom never paints.
   it("restarts the bar when the chosen test changes", () => {
     const { getByRole, rerender } = render(
-      <TestLab {...base} selectedLump="W" test="bath" running={true} />,
+      <TestLab {...base} selectedLump="W" test="bath" stage="testing" />,
     );
     paint(0);
-    paint(RUN_MS);
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "360");
+    paint(runMs("bath"));
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "600");
 
-    rerender(<TestLab {...base} selectedLump="W" test="water" running={true} />);
+    rerender(<TestLab {...base} selectedLump="W" test="water" stage="testing" />);
     const bar = getByRole("progressbar");
     expect(bar).toHaveAttribute("aria-valuemax", "120");
     expect(bar).toHaveAttribute("aria-valuenow", "0");
@@ -88,45 +99,38 @@ describe("TestLab", () => {
   it("empties the bar when the lump's test is reset", () => {
     const trial = applyTest(makeEmptyTrial(), "W", "vinegar");
     const { getByRole, rerender } = render(
-      <TestLab {...base} trial={trial} selectedLump="W" running={true} />,
+      <TestLab {...base} trial={trial} selectedLump="W" stage="testing" />,
     );
     paint(0);
-    paint(RUN_MS);
+    paint(runMs("vinegar"));
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "120");
 
     // What Reset Test does: the lump gets its material back and the epoch moves on.
-    rerender(
-      <TestLab {...base} selectedLump="W" running={false} timerEpoch={base.timerEpoch + 1} />,
-    );
+    rerender(<TestLab {...base} selectedLump="W" timerEpoch={base.timerEpoch + 1} />);
     expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });
 
   it("counts the bath out over two minutes at each step", () => {
-    const { getByRole } = render(<TestLab {...base} selectedLump="W" test="bath" running={true} />);
-    expect(getByRole("progressbar")).toHaveAttribute("aria-valuemax", "360");
+    const { getByRole } = render(
+      <TestLab {...base} selectedLump="W" test="bath" stage="testing" />,
+    );
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuemax", "600");
   });
 
-  it("sends the lump to the apparatus for a run, and leaves it there once spent", () => {
+  it("takes the lump from the scale to the apparatus and back", () => {
     const { container, rerender } = render(<TestLab {...base} selectedLump="W" />);
     const lump = () => container.querySelector(".bench-lump");
-    // At rest on the counter before anything is run.
-    expect(lump()).not.toHaveClass("staged");
+    expect(lump()).toHaveClass("arriving");
 
-    rerender(<TestLab {...base} selectedLump="W" running={true} />);
-    expect(lump()).toHaveClass("staged");
-
-    // The run is over but the lump stays in the apparatus, so the bench still reads as a record.
     const trial = applyTest(makeEmptyTrial(), "W", "vinegar");
-    rerender(<TestLab {...base} trial={trial} selectedLump="W" running={false} />);
-    expect(lump()).toHaveClass("staged");
-  });
+    for (const stage of ["testing", "returning", "resting"] as const) {
+      rerender(<TestLab {...base} trial={trial} selectedLump="W" stage={stage} />);
+      expect(lump()).toHaveClass(stage);
+    }
 
-  it("brings the lump back to rest when its test is reset", () => {
-    const trial = applyTest(makeEmptyTrial(), "W", "vinegar");
-    const { container, rerender } = render(<TestLab {...base} trial={trial} selectedLump="W" />);
-    expect(container.querySelector(".bench-lump")).toHaveClass("staged");
-    rerender(<TestLab {...base} selectedLump="W" />);
-    expect(container.querySelector(".bench-lump")).not.toHaveClass("staged");
+    // Reset Test hands the lump back whole.
+    rerender(<TestLab {...base} selectedLump="W" timerEpoch={1} />);
+    expect(lump()).toHaveClass("arriving");
   });
 
   it("shows the latest observation", () => {
@@ -142,7 +146,7 @@ describe("TestLab", () => {
     // It stays on the counter rather than travelling to the apparatus with the lump.
     expect(examine.closest(".bench-lump")).toBeNull();
     expect(examine).toBeEnabled();
-    rerender(<TestLab {...base} selectedLump="W" running={true} />);
+    rerender(<TestLab {...base} selectedLump="W" stage="testing" />);
     // Examining mid-run would describe the result before the test had finished.
     expect(getByRole("button", { name: /look and feel/i })).toBeDisabled();
   });
@@ -155,7 +159,7 @@ describe("TestLab", () => {
     expect(queryByRole("button", { name: /reset test/i })).toBeNull();
 
     const trial = applyTest(makeEmptyTrial(), "W", "vinegar");
-    rerender(<TestLab {...base} trial={trial} selectedLump="W" running={true} />);
+    rerender(<TestLab {...base} trial={trial} selectedLump="W" stage="testing" />);
     expect(queryByRole("button", { name: /run test/i })).toBeNull();
     expect(getByRole("button", { name: /reset test/i })).toBeDisabled();
     rerender(<TestLab {...base} trial={trial} selectedLump="W" />);
@@ -169,40 +173,56 @@ describe("TestLab", () => {
     expect(queryByRole("button", { name: /reset trial/i })).toBeNull();
   });
 
-  it("weighs the lump on the bench, the reading falling as the gas fizzes off", () => {
+  it("weighs the lump before and after its test, and nothing while the test runs", () => {
+    const { getByRole, queryByText, rerender } = render(<TestLab {...base} selectedLump={null} />);
     const scale = () => getByRole("status", { name: "Scale" });
-    const { getByRole, rerender } = render(<TestLab {...base} selectedLump={null} />);
-    expect(scale()).toHaveTextContent("— g");
+    expect(scale()).toHaveTextContent("0.0 g");
 
     // Z is the shell rock, which loses 0.4 g to the gas it gives off in vinegar.
     rerender(<TestLab {...base} selectedLump="Z" />);
-    expect(scale()).toHaveTextContent("97.2 g");
-    const trial = applyTest(makeEmptyTrial(), "Z", "vinegar");
-    rerender(<TestLab {...base} trial={trial} selectedLump="Z" running={true} timerEpoch={1} />);
     paint(0);
+    expect(scale()).toHaveTextContent("0.0 g");
+    paint(5000);
     expect(scale()).toHaveTextContent("97.2 g");
-    // Halfway between the lump reaching the vinegar and the end of the run.
-    paint((800 + RUN_MS) / 2);
-    expect(scale()).toHaveTextContent("97.0 g");
-    paint(RUN_MS);
+
+    const spent = {
+      ...base,
+      trial: applyTest(makeEmptyTrial(), "Z", "vinegar"),
+      selectedLump: "Z" as const,
+      timerEpoch: 1,
+    };
+    rerender(<TestLab {...spent} stage="testing" />);
+    paint(6000);
+    paint(12000);
+    expect(scale()).toHaveTextContent("0.0 g");
+
+    rerender(<TestLab {...spent} stage="returning" />);
+    paint(13000);
+    expect(scale()).toHaveTextContent("0.0 g");
+    paint(13000 + returnMs("vinegar"));
     expect(scale()).toHaveTextContent("96.8 g");
-    rerender(<TestLab {...base} trial={trial} selectedLump="Z" timerEpoch={1} />);
+
+    rerender(<TestLab {...spent} />);
     expect(scale()).toHaveTextContent("96.8 g");
+    // Comparing with the mass before is the student's job, so the bench doesn't repeat it.
+    expect(queryByText(/97\.2/)).toBeNull();
   });
 
-  it("reaches zero as a dissolving lump disappears, not at the end of the run", () => {
+  it("does not weigh the lump again when only the chosen test changes", () => {
+    const { getByRole, rerender } = render(<TestLab {...base} selectedLump="W" />);
+    paint(0);
+    paint(5000);
+    rerender(<TestLab {...base} selectedLump="W" test="water" />);
+    expect(getByRole("status", { name: "Scale" })).toHaveTextContent("34.2 g");
+  });
+
+  it("leaves the scale empty once the lump has dissolved away", () => {
     const trial = applyTest(makeEmptyTrial(), "X", "water");
-    const { getByRole } = render(
-      <TestLab {...base} trial={trial} selectedLump="X" running={true} />,
+    const { container, getByRole, queryByText } = render(
+      <TestLab {...base} trial={trial} selectedLump="X" />,
     );
-    paint(0);
-    paint(800 + 1700);
     expect(getByRole("status", { name: "Scale" })).toHaveTextContent("0.0 g");
-  });
-
-  it("reads zero once the lump has dissolved away", () => {
-    const trial = applyTest(makeEmptyTrial(), "X", "water");
-    const { getByRole } = render(<TestLab {...base} trial={trial} selectedLump="X" />);
-    expect(getByRole("status", { name: "Scale" })).toHaveTextContent("0.0 g");
+    expect(container.querySelector(".bench-lump")).toBeNull();
+    expect(queryByText("Sample X")).toBeNull();
   });
 });
