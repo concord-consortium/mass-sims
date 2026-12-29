@@ -34,18 +34,17 @@ describe("observe", () => {
 
   it("steps the bath from room temperature up to 65 °C and back, splitting the waxes between the steps", () => {
     expect(observe("palm-oil", "bath")).toEqual({
-      caption:
-        "No change at 35\u00a0°C. At 55\u00a0°C, softens, then runs into a pool. Back at 20\u00a0°C, hardens.",
+      caption: "At 35\u00a0°C, softens, then runs into a pool. Back at 20\u00a0°C, hardens.",
       visual: "melting",
     });
     expect(observe("paraffin", "bath")).toEqual({
       caption:
-        "No change at 35 or 55\u00a0°C. " +
-        "At 65\u00a0°C, turns glossy and soft, then melts into a clear pool. Back at 20\u00a0°C, hardens.",
+        "No change at 35\u00a0°C. " +
+        "At 55\u00a0°C, turns glossy and soft, then melts into a clear pool. Back at 20\u00a0°C, hardens.",
       visual: "melting",
     });
-    expect(bathMeltStep("palm-oil")).toBe(2);
-    expect(bathMeltStep("paraffin")).toBe(3);
+    expect(bathMeltStep("palm-oil")).toBe(1);
+    expect(bathMeltStep("paraffin")).toBe(2);
     expect(bathMeltStep("sea-salt")).toBeNull();
   });
 
@@ -62,7 +61,12 @@ describe("observe", () => {
     expect(melted).toMatch(/flat disc/i);
 
     // Salt that has dissolved cannot be picked up at all.
-    expect(observe("sea-salt", "handle", { test: "water" }).caption).toMatch(/no lump left/i);
+    expect(observe("sea-salt", "handle", { test: "water" }).caption).toBe(
+      "No lump is left to pick up. The water looks clear.",
+    );
+    expect(observe("sea-salt", "handle", { test: "vinegar" }).caption).toBe(
+      "No lump is left to pick up. The vinegar looks clear.",
+    );
   });
 
   it("leaves a lump that its test did not change feeling the same", () => {

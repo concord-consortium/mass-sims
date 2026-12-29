@@ -34,8 +34,8 @@ substance or a class of substance ("a steady stream of small bubbles", never "a 
 |---|---|---|---|---|
 | **Sea salt** | pale and rough | dissolves away, water stays clear | dissolves away, no bubbles | nothing (it stays dry) |
 | **Shell rock** | pale and rough | nothing | **a steady stream of small bubbles** | nothing, at any temperature |
-| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs by 55 °C** |
-| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, by 65 °C** |
+| **Palm oil** | pale and waxy | nothing | nothing | **slumps and runs at 35 °C** |
+| **Paraffin** | pale and waxy | nothing | nothing | **softens, then melts, at 55 °C** |
 
 ### Settings
 
@@ -45,7 +45,8 @@ steps through 35, 55 and 65 °C, and returns to 20 °C, two simulated minutes at
 reports the step where the lump changes. The bath stands on a hot plate whose
 reading shows each temperature as the run reaches it. A melted lump hardens on the last step, which is what lets it be weighed:
 the dish is carried to the scale and turned over just above it, and the lump drops out onto the
-platform. The dish never touches the scale. Palm oil melts by 55, paraffin by 65. Salt and shell rock never change.
+platform. The dish never touches the scale. Palm oil melts at the 35 °C step and paraffin at 55 °C, matching the known-substances table in the
+student handout. Salt and shell rock never change.
 
 ### Mass
 

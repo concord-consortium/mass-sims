@@ -54,7 +54,7 @@ export const ROOM_TEMPERATURE = 20;
 export const BATH_STEPS = [ROOM_TEMPERATURE, 35, 55, 65, ROOM_TEMPERATURE] as const;
 
 /** °C. Only the two waxes melt in the bath's range, and palm oil goes well before paraffin. */
-const MELTING_POINT: Partial<Record<SubstanceId, number>> = { "palm-oil": 40, paraffin: 60 };
+const MELTING_POINT: Partial<Record<SubstanceId, number>> = { "palm-oil": 35, paraffin: 55 };
 
 /** How each wax goes, softening first, at the step where it reaches its melting point. */
 const MELTS: Partial<Record<SubstanceId, string>> = {
@@ -77,12 +77,14 @@ export function bathMeltStep(substance: SubstanceId): number | null {
 function inBath(substance: SubstanceId): Observation {
   const melt = bathMeltStep(substance);
   if (melt === null) return { caption: NOTHING, visual: "none" };
-  const unchanged = BATH_STEPS.slice(1, melt).join(" or ");
+  // Non-breaking spaces keep each temperature with its unit in the narrow Data column.
+  const unchanged = BATH_STEPS.slice(1, melt).map((temp) => `No change at ${temp}\u00a0°C.`);
   return {
-    // Non-breaking spaces keep each temperature with its unit in the narrow Data column.
-    caption:
-      `No change at ${unchanged}\u00a0°C. At ${BATH_STEPS[melt]}\u00a0°C, ${MELTS[substance]} ` +
+    caption: [
+      ...unchanged,
+      `At ${BATH_STEPS[melt]}\u00a0°C, ${MELTS[substance]}`,
       `Back at ${ROOM_TEMPERATURE}\u00a0°C, hardens.`,
+    ].join(" "),
     visual: "melting",
   };
 }
@@ -100,7 +102,10 @@ function handled(substance: SubstanceId, prior: PriorResult | null): Observation
   const outcome = observe(substance, prior.test);
   switch (outcome.visual) {
     case "dissolving":
-      return { caption: "No lump left to pick up.", visual: "dissolving" };
+      return {
+        caption: `No lump is left to pick up. The ${prior.test} looks clear.`,
+        visual: "dissolving",
+      };
     case "melting":
       return { caption: "A thin, flat disc. Pale and waxy.", visual: "melting" };
     case "fizzing":
