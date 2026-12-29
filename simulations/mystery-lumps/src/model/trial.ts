@@ -1,5 +1,5 @@
 import { LUMP_IDS, type LumpId } from "./substances";
-import type { TestId } from "./tests";
+import { isLiquid, type LiquidId, type TestId } from "./tests";
 
 /**
  * When the lump was examined, relative to its one destructive test. Both are kept because both
@@ -13,6 +13,11 @@ export interface Touches {
 
 export interface LumpRecord {
   examined: Touches;
+  /**
+   * Which liquids were weighed. Before its test a lump can have either set beside it, so both may
+   * be on record; afterwards only the one it was tested in is worth weighing.
+   */
+  weighed: { before: LiquidId[]; after: boolean };
   /** The one destructive test this lump has been given, or null while it still has material. */
   result: { test: TestId } | null;
 }
@@ -32,7 +37,11 @@ function makeTrialId(): string {
 export function makeEmptyTrial(): Trial {
   const lumps = {} as Record<LumpId, LumpRecord>;
   for (const id of LUMP_IDS) {
-    lumps[id] = { examined: { ...UNTOUCHED }, result: null };
+    lumps[id] = {
+      examined: { ...UNTOUCHED },
+      weighed: { before: [], after: false },
+      result: null,
+    };
   }
   return { id: makeTrialId(), lumps };
 }
@@ -66,6 +75,20 @@ export function markExamined(trial: Trial, lump: LumpId): Trial {
   return withLump(trial, lump, { examined: { ...record.examined, [phase(record)]: true } });
 }
 
+/** Whether there is a liquid to weigh: not the bath, nor one this lump's test did not use. */
+export function canWeigh(record: LumpRecord, test: TestId): test is LiquidId {
+  return isLiquid(test) && (record.result === null || record.result.test === test);
+}
+
+export function markWeighed(trial: Trial, lump: LumpId, liquid: LiquidId): Trial {
+  const { weighed, result } = trial.lumps[lump];
+  if (result !== null) return withLump(trial, lump, { weighed: { ...weighed, after: true } });
+  if (weighed.before.includes(liquid)) return trial;
+  return withLump(trial, lump, {
+    weighed: { ...weighed, before: [...weighed.before, liquid] },
+  });
+}
+
 /**
  * Gives one lump its material back, undoing the test it was given. What the student saw before
  * the test stays — they did look at it, and looking costs nothing.
@@ -81,6 +104,7 @@ export function resetLumpTest(trial: Trial, lump: LumpId): Trial {
   return withLump(trial, lump, {
     result: null,
     examined: { ...record.examined, after: false },
+    weighed: { ...record.weighed, after: false },
   });
 }
 

@@ -6,9 +6,11 @@
   left: 50%;
   top: 0;
   transform: translateX(-50%);
+  // A lump coming down from the tray passes behind it.
+  z-index: 2;
   width: 58%;
   min-width: 150px;
-  background: rgba(255, 255, 255, 0.94);
+  background: #fff;
   border: 2px solid #4a7fc1;
   border-top: none;
   border-radius: 0 0 6px 6px;

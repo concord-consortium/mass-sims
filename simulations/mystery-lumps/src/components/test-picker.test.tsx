@@ -12,7 +12,7 @@ describe("TestPicker", () => {
       expect(getByRole("button", { name: label })).toHaveClass("button");
     }
     expect(queryByRole("button", { name: /uv lamp/i })).toBeNull();
-    expect(queryByRole("button", { name: /look and feel/i })).toBeNull();
+    expect(queryByRole("button", { name: /observe/i })).toBeNull();
   });
 
   it("marks the chosen test and reports a change", () => {

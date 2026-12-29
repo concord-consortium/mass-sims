@@ -1,5 +1,5 @@
 import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId, startingMass } from "./substances";
-import type { TestId } from "./tests";
+import type { LiquidId, TestId } from "./tests";
 import type { LumpRecord } from "./trial";
 
 /** What a station draws. One per distinct thing a student can see or feel. */
@@ -166,11 +166,41 @@ export function currentMass(lump: LumpId, record: LumpRecord): number {
   return record.result ? massAfter(LUMP_ASSIGNMENT[lump], record.result.test, before) : before;
 }
 
+/** Grams. Enough to dissolve all of the salt. */
+export const LIQUID_MASS = 250;
+
+/**
+ * What the liquid weighs once the test is over, whatever has gone into it included. Fizzing takes
+ * 0.4 g off the shell rock: about 0.2 g stays in the vinegar and the rest leaves as gas, so the
+ * lump and the vinegar together come up short.
+ */
+export function liquidMassAfter(
+  substance: SubstanceId,
+  liquid: LiquidId,
+  lumpMass: number,
+): number {
+  switch (observe(substance, liquid).visual) {
+    case "dissolving":
+      return LIQUID_MASS + lumpMass;
+    case "fizzing":
+      return LIQUID_MASS + 0.2;
+    default:
+      return LIQUID_MASS;
+  }
+}
+
+/** What the liquid weighs as it is now: fresh until this lump's test has been run in it. */
+export function currentLiquidMass(lump: LumpId, record: LumpRecord, liquid: LiquidId): number {
+  return record.result?.test === liquid
+    ? liquidMassAfter(LUMP_ASSIGNMENT[lump], liquid, startingMass(lump))
+    : LIQUID_MASS;
+}
+
 export function formatMass(grams: number): string {
   return `${grams.toFixed(1)} g`;
 }
 
-/** Look and feel: the one free action. */
+/** Observe: the one free action. */
 export function examine(substance: SubstanceId, prior: PriorResult | null = null): Observation {
   return handled(substance, prior);
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   BATH_STEPS,
   bathMeltStep,
+  currentLiquidMass,
   currentMass,
   examine,
   formatMass,
@@ -12,17 +13,17 @@ import {
 } from "../model/observe";
 import { LUMP_ASSIGNMENT, type LumpId, type SubstanceId, startingMass } from "../model/substances";
 import type { TestId } from "../model/tests";
-import type { LumpRecord, Trial } from "../model/trial";
+import { canWeigh, type LumpRecord, type Trial } from "../model/trial";
 import { TestPicker } from "./test-picker";
 import { runMs, TestTimer, useRunProgress } from "./test-timer";
 
 import "./test-lab.scss";
 
 /**
- * Where the lump on the bench is: on the scale, in the apparatus for its test, or on its way
- * back to the scale to be weighed again.
+ * Where the lump on the bench is: on the scale, in the apparatus for its test, on its way back to
+ * the scale to be weighed again, or set aside while the test's liquid is weighed instead.
  */
-export type Stage = "resting" | "testing" | "returning";
+export type Stage = "resting" | "testing" | "returning" | "weighing";
 
 export interface TestLabProps {
   trial: Trial;
@@ -36,6 +37,8 @@ export interface TestLabProps {
   message: string | null;
   onTestChange: (test: TestId) => void;
   onExamine: () => void;
+  /** Weighs the chosen test's liquid. */
+  onWeigh: () => void;
   onRun: () => void;
   /** Undoes the test on the lump that is on the bench, giving it its material back. */
   onResetTest: () => void;
@@ -46,10 +49,11 @@ export interface TestLabProps {
  * on the scale, with the apparatus for the chosen test beside it, and a caption laid over the
  * bench for whatever was last observed.
  *
- * The scale only ever weighs the bare lump. A test takes the lump off it, leaving it at zero,
- * and brings back whatever is left to be weighed again; the apparatus never touches the scale.
+ * The scale weighs the bare lump. A test takes the lump off it, leaving it at zero, and brings back
+ * whatever is left to be weighed again. Weigh test swaps the lump for the water or vinegar, with
+ * the vessel zeroed out, so equipment never counts toward a reading.
  *
- * Look and feel stays on the counter when the lump goes to the apparatus; it is free, so it
+ * Observe stays on the counter when the lump goes to the apparatus; it is free, so it
  * is never part of the test area. Run and Reset Test share the bench's bottom-right corner: once a lump's test
  * has run, Reset replaces Run, because the lump has nothing left to test.
  *
@@ -65,13 +69,16 @@ export function TestLab({
   message,
   onTestChange,
   onExamine,
+  onWeigh,
   onRun,
   onResetTest,
 }: TestLabProps) {
   const record = selectedLump ? trial.lumps[selectedLump] : null;
   const substance = selectedLump ? LUMP_ASSIGNMENT[selectedLump] : null;
   const spent = record?.result != null;
-  const running = stage !== "resting";
+  const weighing = stage === "weighing";
+  const running = stage === "testing" || stage === "returning";
+  const busy = running || weighing;
   // What its test does to the lump, played in the apparatus and then left standing on the scale.
   const outcome =
     substance && record?.result ? observe(substance, record.result.test).visual : "none";
@@ -90,7 +97,7 @@ export function TestLab({
             <p className="bench-prompt">Pick a sample from the tray to put it on the bench.</p>
           ) : (
             <>
-              <div className={clsx("apparatus", `tool-${test}`)} aria-hidden="true">
+              <div className={clsx("apparatus", `tool-${test}`, { weighing })} aria-hidden="true">
                 {test === "bath" ? <HotPlate key={timerKey} running={running} /> : null}
                 <span className="tool-label">{TOOL_LABELS[test]}</span>
               </div>
@@ -108,9 +115,13 @@ export function TestLab({
                 <div
                   // A different lump, or the same one handed back by a reset, arrives afresh.
                   key={`${selectedLump}:${spent}`}
-                  className={clsx("bench-lump", spent ? stage : "arriving", `outcome-${outcome}`, {
-                    tipped: record?.result?.test === "bath",
-                  })}
+                  className={clsx(
+                    "bench-lump",
+                    // Weighing adds to where the lump already is, so it doesn't arrive twice.
+                    spent ? (weighing ? "resting" : stage) : "arriving",
+                    `outcome-${outcome}`,
+                    { tipped: record?.result?.test === "bath", weighing },
+                  )}
                 >
                   <span className="bench-letter">Sample {selectedLump}</span>
                   <span
@@ -128,29 +139,49 @@ export function TestLab({
             test={test}
             running={running}
           />
-          <Scale key={`${selectedLump}:${timerEpoch}`} {...weighing(selectedLump, record, stage)} />
+          <Scale
+            key={`${selectedLump}:${timerEpoch}`}
+            lump={lumpReading(selectedLump, record, stage)}
+            liquid={
+              weighing && selectedLump && record && canWeigh(record, test)
+                ? liquidReading(
+                    currentMass(selectedLump, record),
+                    currentLiquidMass(selectedLump, record, test),
+                  )
+                : null
+            }
+          />
           <div className="bench-counter">
             {selectedLump === null ? (
               <span />
             ) : (
-              <Button
-                onPress={onExamine}
-                // Examining mid-run would describe the result before the test had finished.
-                isDisabled={running}
-                action="lump_examined"
-              >
-                <span aria-hidden="true">🔍</span> Look and feel
-              </Button>
+              <>
+                <Button
+                  onPress={onExamine}
+                  // Examining mid-run would describe the result before the test had finished.
+                  isDisabled={busy}
+                  action="lump_examined"
+                >
+                  <span aria-hidden="true">🔍</span> Observe
+                </Button>
+                <Button
+                  onPress={onWeigh}
+                  isDisabled={busy || record === null || !canWeigh(record, test)}
+                  action="test_weighed"
+                >
+                  Weigh test
+                </Button>
+              </>
             )}
             {spent ? (
-              <Button onPress={onResetTest} isDisabled={running}>
+              <Button onPress={onResetTest} isDisabled={busy}>
                 Reset Test
               </Button>
             ) : (
               <Button
                 className="run-button"
                 onPress={onRun}
-                isDisabled={selectedLump === null || running}
+                isDisabled={selectedLump === null || busy}
               >
                 Run test
               </Button>
@@ -158,7 +189,7 @@ export function TestLab({
           </div>
           {message ? <p className="bench-message">{message}</p> : null}
         </div>
-        <TestPicker test={test} running={running} onTestChange={onTestChange} />
+        <TestPicker test={test} running={busy} onTestChange={onTestChange} />
       </div>
     </div>
   );
@@ -193,48 +224,70 @@ function HotPlate({ running }: { running: boolean }) {
   );
 }
 
-interface Weighing {
+/** A reading and the changes it goes through, each settling once its load lands or lifts. */
+interface ReadingScript {
   from: number;
-  to: number;
-  /** How long the lump takes to reach the scale, before which the reading stays at `from`. */
-  delayMs: number;
+  changes: { atMs: number; to: number }[];
 }
 
 /** What the scale goes through at each stage: a lump landing on it, leaving it, or neither. */
-function weighing(lump: LumpId | null, record: LumpRecord | null, stage: Stage): Weighing {
-  if (lump === null || record === null) return { from: 0, to: 0, delayMs: 0 };
+function lumpReading(lump: LumpId | null, record: LumpRecord | null, stage: Stage): ReadingScript {
+  if (lump === null || record === null) return { from: 0, changes: [] };
   const now = currentMass(lump, record);
-  if (record.result === null) return { from: 0, to: now, delayMs: ARRIVE_MS };
+  if (record.result === null) return { from: 0, changes: [{ atMs: ARRIVE_MS, to: now }] };
   switch (stage) {
     case "testing":
-      return { from: startingMass(lump), to: 0, delayMs: 0 };
+      return { from: startingMass(lump), changes: [{ atMs: 0, to: 0 }] };
     case "returning":
-      return { from: 0, to: now, delayMs: landingMs(record.result.test) };
+      return { from: 0, changes: [{ atMs: landingMs(record.result.test), to: now }] };
     case "resting":
-      return { from: now, to: now, delayMs: 0 };
+    case "weighing":
+      return { from: now, changes: [] };
   }
 }
 
+/** The lump comes off, the liquid goes on and off, and the lump goes back. */
+function liquidReading(lumpMass: number, liquidMass: number): ReadingScript {
+  return {
+    from: lumpMass,
+    changes: [
+      { atMs: 0, to: 0 },
+      { atMs: LIQUID_ON_MS, to: liquidMass },
+      { atMs: LIQUID_OFF_MS, to: 0 },
+      { atMs: LUMP_BACK_MS, to: lumpMass },
+    ],
+  };
+}
+
 /** The digital scale in the middle of the bench, its platform the place where the lump rests. */
-function Scale(weighing: Weighing) {
-  const { from, to, delayMs } = weighing;
+function Scale({ lump, liquid }: { lump: ReadingScript; liquid: ReadingScript | null }) {
   return (
     <div className="bench-scale">
-      <Reading key={`${from}:${to}`} from={from} to={to} delayMs={delayMs} />
+      {/* Hidden rather than replaced, so the lump doesn't land all over again afterwards. */}
+      <div hidden={liquid !== null}>
+        <Reading key={JSON.stringify(lump)} {...lump} />
+      </div>
+      {liquid ? <Reading {...liquid} /> : null}
     </div>
   );
 }
 
-function Reading({ from, to, delayMs }: Weighing) {
+function Reading({ from, changes }: ReadingScript) {
   const [elapsedMs, setElapsedMs] = useState(0);
-  const endMs = delayMs + SETTLE_MS;
-  const settling = from !== to && elapsedMs < endMs;
-  useFrameLoop((deltaMs) => setElapsedMs((ms) => Math.min(endMs, ms + deltaMs)), settling);
-  const settled = settling ? Math.max(0, (elapsedMs - delayMs) / SETTLE_MS) : 1;
+  const endMs = Math.max(0, ...changes.map(({ atMs }) => atMs + SETTLE_MS));
+  useFrameLoop((deltaMs) => setElapsedMs((ms) => Math.min(endMs, ms + deltaMs)), elapsedMs < endMs);
+  let grams = from;
+  let settling = false;
+  for (const { atMs, to } of changes) {
+    if (elapsedMs < atMs) break;
+    const settled = Math.min(1, (elapsedMs - atMs) / SETTLE_MS);
+    settling = settled < 1;
+    grams += (to - grams) * settled;
+  }
   return (
     // Announcing every frame would drown a screen reader; it hears where the reading settles.
     <output className="scale-reading" aria-label="Scale" aria-live={settling ? "off" : "polite"}>
-      {formatMass(from + (to - from) * settled)}
+      {formatMass(grams)}
     </output>
   );
 }
@@ -251,6 +304,15 @@ const SETTLE_MS = 400;
 const TIP_MS = 3200;
 /** When the lump drops out of the upturned dish and lands on the scale. */
 const TIP_LANDING_MS = 1800;
+
+/** Weighing a liquid: when it lands on the scale, when it lifts, and when the lump is back. */
+const LIQUID_ON_MS = 1700;
+const LIQUID_OFF_MS = 3500;
+const LUMP_BACK_MS = 5000;
+/** When the liquid's reading has settled and can be recorded. */
+export const LIQUID_READ_MS = LIQUID_ON_MS + SETTLE_MS;
+/** The whole of it, until the lump's reading has settled again. */
+export const WEIGH_MS = LUMP_BACK_MS + SETTLE_MS;
 
 /** How long after its test a lump gets back to the scale. */
 function landingMs(test: TestId): number {

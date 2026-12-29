@@ -15,3 +15,11 @@ export const TESTS: Record<TestId, TestMeta> = {
 
 /** The tests the picker offers — the destructive three, in the design's order. */
 export const CONSUMING_TESTS = ["water", "vinegar", "bath"] as const satisfies readonly TestId[];
+
+/** The tests that put the lump in a liquid, which can itself be weighed. The bath keeps it dry. */
+export const LIQUIDS = ["water", "vinegar"] as const satisfies readonly TestId[];
+export type LiquidId = (typeof LIQUIDS)[number];
+
+export function isLiquid(test: TestId): test is LiquidId {
+  return (LIQUIDS as readonly TestId[]).includes(test);
+}

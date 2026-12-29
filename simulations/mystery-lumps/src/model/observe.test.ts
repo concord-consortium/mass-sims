@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bathMeltStep, examine, massAfter, observe } from "./observe";
+import { bathMeltStep, examine, liquidMassAfter, massAfter, observe } from "./observe";
 
 describe("observe", () => {
   it("sorts the lumps by handling into a rough pair and a waxy pair", () => {
@@ -98,6 +98,22 @@ describe("massAfter", () => {
   it("keeps all its mass when it only melts or softens", () => {
     expect(massAfter("palm-oil", "bath", 35.6)).toBe(35.6);
     expect(massAfter("paraffin", "bath", 34.2)).toBe(34.2);
+  });
+});
+
+describe("liquidMassAfter", () => {
+  it("takes on everything the dissolved salt loses", () => {
+    expect(liquidMassAfter("sea-salt", "water", 67.3)).toBeCloseTo(317.3);
+    expect(liquidMassAfter("sea-salt", "vinegar", 67.3)).toBeCloseTo(317.3);
+  });
+
+  it("takes on only part of what the shell rock loses, since the rest leaves as gas", () => {
+    expect(liquidMassAfter("shell-rock", "vinegar", 97.2)).toBeCloseTo(250.2);
+  });
+
+  it("stays as it was when the lump does nothing", () => {
+    expect(liquidMassAfter("shell-rock", "water", 97.2)).toBe(250);
+    expect(liquidMassAfter("paraffin", "vinegar", 34.2)).toBe(250);
   });
 });
 

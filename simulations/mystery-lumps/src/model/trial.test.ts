@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applyTest,
+  canWeigh,
   clearTrial,
   makeEmptyTrial,
   markExamined,
+  markWeighed,
   resetLumpTest,
   untestedLumps,
 } from "./trial";
@@ -14,8 +16,26 @@ describe("trial", () => {
     expect(untestedLumps(trial)).toEqual(["W", "X", "Y", "Z"]);
     expect(trial.lumps.W).toEqual({
       examined: { before: false, after: false },
+      weighed: { before: [], after: false },
       result: null,
     });
+  });
+
+  it("offers a weighing for the liquids only, and after a test only for the one it used", () => {
+    const fresh = makeEmptyTrial();
+    expect(canWeigh(fresh.lumps.X, "water")).toBe(true);
+    expect(canWeigh(fresh.lumps.X, "vinegar")).toBe(true);
+    expect(canWeigh(fresh.lumps.X, "bath")).toBe(false);
+    const tested = applyTest(fresh, "X", "water");
+    expect(canWeigh(tested.lumps.X, "water")).toBe(true);
+    expect(canWeigh(tested.lumps.X, "vinegar")).toBe(false);
+  });
+
+  it("keeps a weighing from before the test when the test is reset, and drops the one after", () => {
+    let trial = markWeighed(makeEmptyTrial(), "X", "water");
+    trial = markWeighed(applyTest(trial, "X", "water"), "X", "water");
+    expect(trial.lumps.X.weighed).toEqual({ before: ["water"], after: true });
+    expect(resetLumpTest(trial, "X").lumps.X.weighed).toEqual({ before: ["water"], after: false });
   });
 
   it("spends a lump's one shot, and offers it no more", () => {

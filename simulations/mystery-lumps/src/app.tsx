@@ -8,10 +8,10 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EvidencePanel } from "./components/evidence-panel";
 import { LumpTray } from "./components/lump-tray";
-import { returnMs, type Stage, TestLab } from "./components/test-lab";
+import { LIQUID_READ_MS, returnMs, type Stage, TestLab, WEIGH_MS } from "./components/test-lab";
 import { runMs } from "./components/test-timer";
 import { TrialCardBody } from "./components/trial-card-body";
-import { currentMass, examine, formatMass, observe } from "./model/observe";
+import { currentLiquidMass, currentMass, examine, formatMass, observe } from "./model/observe";
 import type { SavedState } from "./model/saved-state";
 import { formatSimTime, simDurationSeconds } from "./model/sim-time";
 import type { LumpId } from "./model/substances";
@@ -19,9 +19,11 @@ import { LUMP_ASSIGNMENT } from "./model/substances";
 import { CONSUMING_TESTS, type TestId } from "./model/tests";
 import {
   applyTest,
+  canWeigh,
   clearTrial,
   makeEmptyTrial,
   markExamined,
+  markWeighed,
   resetLumpTest,
   type Trial,
 } from "./model/trial";
@@ -71,7 +73,10 @@ export function App() {
 
   const selected = trials.find((t) => t.id === selectedId) ?? trials[0];
   const anythingObserved = trials.some((t) =>
-    Object.values(t.lumps).some((l) => l.result !== null || l.examined.before || l.examined.after),
+    Object.values(t.lumps).some(
+      (l) =>
+        l.result !== null || l.examined.before || l.examined.after || l.weighed.before.length > 0,
+    ),
   );
   useReloadWarning(!isEmbedded && anythingObserved);
 
@@ -138,6 +143,22 @@ export function App() {
     const { caption } = examine(LUMP_ASSIGNMENT[selectedLump], record.result);
     setMessage(`${caption} ${formatMass(currentMass(selectedLump, record))}.`);
   }, [logEvent, selected, selectedLump, updateTrial]);
+
+  // Goes on record as soon as the reading settles, while the liquid is still on the scale.
+  const weighTest = useCallback(() => {
+    if (!selectedLump) return;
+    const record = selected.lumps[selectedLump];
+    if (!canWeigh(record, test)) return;
+    logEvent("test_weighed", { lump: selectedLump, test });
+    setMessage(null);
+    setStage("weighing");
+    if (runTimer.current) clearTimeout(runTimer.current);
+    runTimer.current = setTimeout(() => {
+      updateTrial(selected.id, (t) => markWeighed(t, selectedLump, test));
+      setMessage(`Mass of ${test}: ${formatMass(currentLiquidMass(selectedLump, record, test))}.`);
+      runTimer.current = setTimeout(() => setStage("resting"), WEIGH_MS - LIQUID_READ_MS);
+    }, LIQUID_READ_MS);
+  }, [logEvent, selected, selectedLump, test, updateTrial]);
 
   // Undoes just this lump's test, leaving it on the bench with its material back. Resetting a
   // whole trial stays on the trial card, which is the only control that reaches the other lumps.
@@ -215,6 +236,7 @@ export function App() {
       </SimulationFrame.Trials>
 
       <SimulationFrame.Simulation instruction="Each sample has enough for one test — observation is free">
+        <LumpTray trial={selected} selectedLump={selectedLump} onSelect={pickLump} />
         <TestLab
           trial={selected}
           selectedLump={selectedLump}
@@ -224,14 +246,17 @@ export function App() {
           message={message}
           onTestChange={setTest}
           onExamine={examineLump}
+          onWeigh={weighTest}
           onRun={runTest}
           onResetTest={resetTest}
         />
-        <LumpTray trial={selected} selectedLump={selectedLump} onSelect={pickLump} />
       </SimulationFrame.Simulation>
 
       <SimulationFrame.Data>
-        <EvidencePanel trial={selected} runningLump={stage !== "resting" ? selectedLump : null} />
+        <EvidencePanel
+          trial={selected}
+          runningLump={stage === "testing" || stage === "returning" ? selectedLump : null}
+        />
       </SimulationFrame.Data>
     </SimulationFrame>
   );

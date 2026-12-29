@@ -2,7 +2,7 @@
 
 // How deep the worktop is. Everything that stands on the counter is anchored to this, so the
 // equipment and the lump share one floor rather than each guessing at it. Deep enough to hold
-// a full-height button, since Look and feel and Run sit on it.
+// a full-height button, since Observe and Run sit on it.
 $counter-height: 56px;
 $counter-button-inset: 6px;
 
@@ -13,6 +13,8 @@ $platform-height: $counter-height + $scale-height;
 $apparatus-width: 112px;
 $apparatus-center: calc(100% - 60px);
 $plate-height: 32px;
+// Where the lump waits while the scale is taken up by a liquid.
+$aside-center: 18%;
 
 // A melted lump, flattened and spread.
 $pool: scaleY(0.28) scaleX(1.6);
@@ -121,6 +123,10 @@ $pool-solid: #e9e2c4;
     content: "";
     display: block;
     border: 2px solid #7fa8cf;
+  }
+
+  &.weighing {
+    animation: liquid-weigh 5400ms ease-in-out;
   }
 
   &.tool-water::before {
@@ -308,13 +314,73 @@ $pool-solid: #e9e2c4;
   }
 }
 
-// Up from the tray, over the platform, and down onto it.
+// The times match LIQUID_ON_MS, LIQUID_OFF_MS, LUMP_BACK_MS and WEIGH_MS in test-lab.tsx: the lump
+// is set down on the counter, the vessel lands at 31.5% and lifts at 64.8%, and the lump is back
+// at 92.6%.
+.bench-lump.weighing {
+  animation: lump-aside 5400ms ease-in-out;
+
+  // lump-arrive stays listed so that it is not played again when the weighing ends.
+  &.arriving {
+    animation:
+      lump-arrive 700ms ease-in-out,
+      lump-aside 5400ms ease-in-out;
+  }
+}
+
+@keyframes lump-aside {
+  0%,
+  92.6%,
+  100% {
+    left: $scale-center;
+    bottom: $platform-height;
+  }
+  4%,
+  88% {
+    left: $scale-center;
+    bottom: $platform-height + 18px;
+  }
+  11%,
+  81% {
+    left: $aside-center;
+    bottom: $platform-height + 18px;
+  }
+  14.8%,
+  77.8% {
+    left: $aside-center;
+    bottom: $counter-height;
+  }
+}
+
+@keyframes liquid-weigh {
+  0%,
+  13%,
+  83.3%,
+  100% {
+    left: $apparatus-center;
+    bottom: $counter-height;
+  }
+  18%,
+  78% {
+    left: $apparatus-center;
+    bottom: $platform-height + 18px;
+  }
+  27%,
+  69% {
+    left: $scale-center;
+    bottom: $platform-height + 18px;
+  }
+  31.5%,
+  64.8% {
+    left: $scale-center;
+    bottom: $platform-height;
+  }
+}
+
+// Down from the tray, which is above the bench, onto the platform.
 @keyframes lump-arrive {
   from {
-    bottom: -45px;
-  }
-  65% {
-    bottom: $platform-height + 22px;
+    bottom: 100%;
   }
 }
 
@@ -435,6 +501,17 @@ $pool-solid: #e9e2c4;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .apparatus.weighing {
+    left: $scale-center;
+    bottom: $platform-height;
+  }
+
+  .bench-lump.weighing {
+    left: $aside-center;
+    bottom: $counter-height;
+  }
+
+  .apparatus,
   .bench-lump,
   .bath-dish,
   .bath-dish .bench-blob {
@@ -465,7 +542,7 @@ $pool-solid: #e9e2c4;
   }
 }
 
-// Look and feel, and Run (or Reset Test), along the counter.
+// Observe, and Run (or Reset Test), along the counter.
 .bench-counter {
   position: absolute;
   left: 14px;

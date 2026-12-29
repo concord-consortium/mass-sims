@@ -1,6 +1,6 @@
 import { render, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { applyTest, makeEmptyTrial, markExamined } from "../model/trial";
+import { applyTest, makeEmptyTrial, markExamined, markWeighed } from "../model/trial";
 import { EvidencePanel } from "./evidence-panel";
 
 describe("EvidencePanel", () => {
@@ -41,6 +41,27 @@ describe("EvidencePanel", () => {
     const trial = applyTest(makeEmptyTrial(), "Y", "water");
     const { container } = render(<EvidencePanel trial={trial} />);
     expect(cells(container, "Y")).toEqual(["—", "Water: No change.", "Mass: —", "Mass: 35.6 g"]);
+  });
+
+  it("adds a row for the liquid when it was weighed", () => {
+    let trial = markWeighed(markExamined(makeEmptyTrial(), "X"), "X", "water");
+    trial = markWeighed(applyTest(trial, "X", "water"), "X", "water");
+    const { container } = render(<EvidencePanel trial={trial} />);
+    expect(cells(container, "X").slice(2)).toEqual([
+      "Mass: 67.3 g",
+      "Mass: 0.0 g",
+      "Mass of water: 250.0 g",
+      "Mass of water: 317.3 g",
+    ]);
+  });
+
+  it("leaves a dash when the liquid was only weighed after the test", () => {
+    const trial = markWeighed(applyTest(makeEmptyTrial(), "Z", "vinegar"), "Z", "vinegar");
+    const { container } = render(<EvidencePanel trial={trial} />);
+    expect(cells(container, "Z").slice(4)).toEqual([
+      "Mass of vinegar: —",
+      "Mass of vinegar: 250.2 g",
+    ]);
   });
 
   it("holds back the outcome and the mass until the test has finished running", () => {

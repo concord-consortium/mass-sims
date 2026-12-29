@@ -1,8 +1,16 @@
 import { DataSubsection } from "@concord-consortium/mass-sims-shared";
 import clsx from "clsx";
-import { currentMass, examine, formatMass, lastSeen, observe } from "../model/observe";
+import {
+  currentLiquidMass,
+  currentMass,
+  examine,
+  formatMass,
+  LIQUID_MASS,
+  lastSeen,
+  observe,
+} from "../model/observe";
 import { LUMP_ASSIGNMENT, LUMP_IDS, type LumpId, startingMass } from "../model/substances";
-import { TESTS } from "../model/tests";
+import { LIQUIDS, TESTS } from "../model/tests";
 import type { Trial } from "../model/trial";
 
 import "./evidence-panel.scss";
@@ -14,7 +22,8 @@ import "./evidence-panel.scss";
  * identification — the deliverable a student copies onto the paper assignment.
  *
  * A test records only the mass after it. The Pre Test side fills in only if the student used
- * Look and feel first; a dash there is the gap in their plan, not something to fill in for them.
+ * Observe first; a dash there is the gap in their plan, not something to fill in for them.
+ * A liquid gets a row only once it has been weighed, with a dash on whichever side it was not.
  */
 export function EvidencePanel({
   trial,
@@ -27,7 +36,7 @@ export function EvidencePanel({
   const rows = LUMP_IDS.map((lump) => {
     const record = trial.lumps[lump];
     const substance = LUMP_ASSIGNMENT[lump];
-    const { result, examined } = record;
+    const { result, examined, weighed } = record;
 
     const pre: Side = { notes: [], mass: null };
     if (examined.before) {
@@ -49,8 +58,15 @@ export function EvidencePanel({
       }
     }
 
-    return { lump, visual: lastSeen(substance, record), pre, post };
-  }).filter((r) => r.pre.notes.length > 0 || r.post.notes.length > 0);
+    const liquids = LIQUIDS.map((liquid) => ({
+      liquid,
+      pre: weighed.before.includes(liquid) ? LIQUID_MASS : null,
+      post:
+        weighed.after && result?.test === liquid ? currentLiquidMass(lump, record, liquid) : null,
+    })).filter((l) => l.pre !== null || l.post !== null);
+
+    return { lump, visual: lastSeen(substance, record), pre, post, liquids };
+  }).filter((r) => r.pre.notes.length > 0 || r.post.notes.length > 0 || r.liquids.length > 0);
 
   return (
     <DataSubsection title="Observations">
@@ -88,6 +104,12 @@ export function EvidencePanel({
                 <Mass grams={row.pre.mass} />
                 <Mass grams={row.post.mass} />
               </tr>
+              {row.liquids.map(({ liquid, pre, post }) => (
+                <tr className="evidence-mass" key={liquid}>
+                  <Mass of={liquid} grams={pre} />
+                  <Mass of={liquid} grams={post} />
+                </tr>
+              ))}
             </tbody>
           ))}
         </table>
@@ -108,10 +130,10 @@ interface Side {
   mass: number | null;
 }
 
-function Mass({ grams }: { grams: number | null }) {
+function Mass({ of, grams }: { of?: string; grams: number | null }) {
   return (
     <td>
-      <strong>Mass: </strong>
+      <strong>{of ? `Mass of ${of}` : "Mass"}: </strong>
       {grams === null ? "—" : formatMass(grams)}
     </td>
   );

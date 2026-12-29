@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyTest, makeEmptyTrial } from "../model/trial";
 import { paint, stubFrames } from "../test-utils/frames";
-import { returnMs, TestLab } from "./test-lab";
+import { returnMs, TestLab, WEIGH_MS } from "./test-lab";
 import { runMs } from "./test-timer";
 
 beforeEach(stubFrames);
@@ -16,6 +16,7 @@ const base = {
   message: null,
   onTestChange: () => undefined,
   onExamine: () => undefined,
+  onWeigh: () => undefined,
   onRun: () => undefined,
   onResetTest: () => undefined,
 };
@@ -138,17 +139,17 @@ describe("TestLab", () => {
     expect(getByText("Pale and waxy.")).toBeInTheDocument();
   });
 
-  it("keeps Look and feel on the counter, and out of reach while a test runs", () => {
+  it("keeps Observe on the counter, and out of reach while a test runs", () => {
     const { getByRole, queryByRole, rerender } = render(<TestLab {...base} selectedLump={null} />);
-    expect(queryByRole("button", { name: /look and feel/i })).toBeNull();
+    expect(queryByRole("button", { name: /observe/i })).toBeNull();
     rerender(<TestLab {...base} selectedLump="W" />);
-    const examine = getByRole("button", { name: /look and feel/i });
+    const examine = getByRole("button", { name: /observe/i });
     // It stays on the counter rather than travelling to the apparatus with the lump.
     expect(examine.closest(".bench-lump")).toBeNull();
     expect(examine).toBeEnabled();
     rerender(<TestLab {...base} selectedLump="W" stage="testing" />);
     // Examining mid-run would describe the result before the test had finished.
-    expect(getByRole("button", { name: /look and feel/i })).toBeDisabled();
+    expect(getByRole("button", { name: /observe/i })).toBeDisabled();
   });
 
   it("swaps Run for Reset Test once the lump's test has run", () => {
@@ -214,6 +215,37 @@ describe("TestLab", () => {
     paint(5000);
     rerender(<TestLab {...base} selectedLump="W" test="water" />);
     expect(getByRole("status", { name: "Scale" })).toHaveTextContent("34.2 g");
+  });
+
+  it("swaps the lump for the liquid on the scale, then puts the lump back", () => {
+    const { getByRole, rerender } = render(<TestLab {...base} selectedLump="Z" />);
+    const scale = () => getByRole("status", { name: "Scale" });
+    paint(0);
+    paint(5000);
+    rerender(<TestLab {...base} selectedLump="Z" stage="weighing" />);
+    paint(5000);
+    paint(6500);
+    expect(scale()).toHaveTextContent("0.0 g");
+    paint(7500);
+    expect(scale()).toHaveTextContent("250.0 g");
+    // The test itself has not started.
+    expect(getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+    paint(5000 + WEIGH_MS);
+    expect(scale()).toHaveTextContent("97.2 g");
+    // The lump is already there, so it does not land a second time.
+    rerender(<TestLab {...base} selectedLump="Z" />);
+    expect(scale()).toHaveTextContent("97.2 g");
+  });
+
+  it("offers Weigh test for the liquids but not the bath, nor while busy", () => {
+    const { getByRole, rerender } = render(<TestLab {...base} selectedLump="W" />);
+    const weigh = () => getByRole("button", { name: /weigh test/i });
+    expect(weigh()).toBeEnabled();
+    rerender(<TestLab {...base} selectedLump="W" test="bath" />);
+    expect(weigh()).toBeDisabled();
+    rerender(<TestLab {...base} selectedLump="W" stage="weighing" />);
+    expect(weigh()).toBeDisabled();
+    expect(getByRole("button", { name: /run test/i })).toBeDisabled();
   });
 
   it("leaves the scale empty once the lump has dissolved away", () => {

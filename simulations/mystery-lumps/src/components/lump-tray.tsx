@@ -13,7 +13,7 @@ export interface LumpTrayProps {
 }
 
 /**
- * The four sample slots, across the full width of the Simulation column, below the bench. Clicking a slot that
+ * The four sample slots, across the full width of the Simulation column, above the bench. Clicking a slot that
  * still holds a lump puts it on the bench.
  *
  * Running a test uses the lump up, and the lump is then gone from its slot — but the slot stays,

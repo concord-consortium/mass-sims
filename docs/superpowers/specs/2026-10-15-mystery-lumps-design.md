@@ -22,7 +22,7 @@ the same thing:
 |---|---|---|---|---|
 | | paraffin wax | sea salt | palm oil | shell rock |
 
-One action is **free, repeatable and non-destructive**: *look and feel*. Three are
+One action is **free, repeatable and non-destructive**: *observe*. Three are
 **destructive — each lump has material for exactly one**: water, vinegar, warm bath.
 
 ### Observations
@@ -51,11 +51,11 @@ student handout. Salt and shell rock never change.
 ### Mass
 
 A digital scale stands in the middle of the bench and is where a lump rests, with the test
-equipment off to its right. **The scale only ever weighs the bare lump, never the equipment**, to
+equipment off to its right. **The scale weighs the bare lump, never the equipment**, to
 0.1 g:
 
-1. A chosen lump rises from the tray onto the scale, and the reading settles on its mass.
-2. Look and feel records that mass along with the description.
+1. A chosen lump comes down from the tray onto the scale, and the reading settles on its mass.
+2. Observe records that mass along with the description.
 3. Run lifts the lump into the equipment. The scale drops to 0.0 g and stays there while the test
    plays.
 4. Whatever is left returns to the scale and is weighed again. A
@@ -63,7 +63,7 @@ equipment off to its right. **The scale only ever weighs the bare lump, never th
    stands empty at 0.0 g.
 
 **A test records only the mass after it.** The mass before is on record only if the student used
-Look and feel first: planning for a comparison is part of designing the experiment. Lumps are roughly
+Observe first: planning for a comparison is part of designing the experiment. Lumps are roughly
 5–7 × 3 × 2 cm and deliberately differ in size, so the starting mass doesn't rank densities
 and split a pair for free. Only a change in mass counts as evidence.
 
@@ -74,8 +74,30 @@ and split a pair for free. Only a change in mass counts as evidence.
 | Y palm oil | 0.89 | 40 | 35.6 |
 | Z shell rock | 2.70 | 36 | 97.2 |
 
-Dissolving takes the mass to 0, worded as "no lump left to weigh" because the salt is still in the water. Shell rock in vinegar loses 0.4 g as gas; the vinegar is labeled "open tube of vinegar", so the loss has an explanation. Melting and softening change nothing, because
+Dissolving takes the lump's mass to 0, worded as "no lump left to weigh" because the salt is still in the water. Shell rock in vinegar loses 0.4 g. Melting and softening change nothing, because
 the material is all still there.
+
+### Where the mass went
+
+**Weigh test** weighs the water or vinegar itself. The lump is set aside on the counter, the vessel
+goes onto the scale and back, and the lump returns. The scale is zeroed for the empty vessel, so the
+reading is the liquid and whatever is in it. It goes on record as soon as it settles, while the
+liquid is still on the scale. The button is disabled for the warm bath, which keeps the lump dry, and
+while anything is moving. It works before the test and, for the liquid the test used, after it.
+
+Every run starts with 250.0 g of fresh liquid, enough to dissolve all the salt.
+
+| Test | Lump (g) | Liquid (g) | Total (g) |
+|---|---|---|---|
+| Sea salt in water or vinegar | 67.3 → 0.0 | 250.0 → 317.3 | 317.3 → 317.3 |
+| Shell rock in vinegar | 97.2 → 96.8 | 250.0 → 250.2 | 347.2 → 347.0 |
+| Any other lump in water or vinegar | unchanged | 250.0 → 250.0 | unchanged |
+
+Of the 0.4 g the shell rock loses, carbon dioxide is 44% by mass, so about 0.2 g leaves as gas and
+0.2 g stays in the vinegar. The tube is labeled "open tube of vinegar" so the shortfall has an explanation.
+
+Nothing reminds a student to weigh the liquid first. Weighed only afterwards, it has a dash under
+Pre Test, and the student has no evidence of a change.
 
 ### What the puzzle costs
 
@@ -100,7 +122,7 @@ The Test Lab is a drawing of a lab bench with the chosen lump on it:
 - **Choose a Test** — a bubble down the right side of the Test Lab: water, vinegar, warm bath.
   Choosing one brings that test's apparatus onto the bench: an open tube of vinegar, a dry dish in
   the bath, and so on.
-- **Look and feel** — on the counter at the left, staying put when the lump goes
+- **Observe** — on the counter at the left, staying put when the lump goes
   to the apparatus; not in the test bubble, because it is free. Available
   whenever a lump is on the bench, before its test and after but not while it runs (that would
   give the result away early), and never consuming it. What it reports changes as the lump does: palm
@@ -133,13 +155,13 @@ chips; it is stale, and this sim does not follow it.)
 
 - **Trials** — one tall card per trial, accumulating a row per lump: a small icon of the lump as
   its test left it, "Sample W", and the test it was given. `New` at the foot; reset on the selected card.
-- **Simulation** — the Test Lab on top with its bench and test bubble ("Choose a Test"), and the
-  sample tray ("Choose a sample") across the full width below it.
+- **Simulation** — the sample tray ("Choose a sample") across the full width on top, and the
+  Test Lab below it with its bench and test bubble ("Choose a Test").
 - **Data** — the record, and the only place results persist once a lump has left the bench. An
   **Observations** table with two columns, **Pre Test** and **Post Test**, and a row per sample
-  that has been examined or tested. Pre Test holds a dash unless the student used Look and feel
+  that has been examined or tested. Pre Test holds a dash unless the student used Observe
   before the test. The masses sit in a row of their own under the notes, so they
-  line up across the columns. Notes are terse: a test that does nothing reads "No change." Since the sim asks
+  line up across the columns. A liquid that was weighed adds a row, "Mass of water" or "Mass of vinegar". Notes are terse: a test that does nothing reads "No change." Since the sim asks
   for no identification, this panel is the deliverable.
 
 ## Under the hood
@@ -155,7 +177,7 @@ src/model/
 src/components/
   lump-row.tsx        the four lumps; click to put on the bench; holds end states
   test-stage.tsx      the apparatus a lump animates into, in place
-  test-lab.tsx        the bench: apparatus, lump, Look and feel, Run / Reset Test
+  test-lab.tsx        the bench: apparatus, lump, Observe, Run / Reset Test
   test-picker.tsx     the Choose a Test bubble
   trial-card-body.tsx what fills a shared <TrialCard>
   evidence-panel.tsx  the Data region
@@ -171,6 +193,7 @@ selection; animation progress is never persisted.
 interface Touches { before: boolean; after: boolean }
 interface LumpRecord {
   examined: Touches;
+  weighed: { before: LiquidId[]; after: boolean };
   result: { test: TestId } | null;
 }
 interface Trial { id: string; lumps: Record<LumpId, LumpRecord> }
@@ -182,7 +205,7 @@ work a student saved earlier.
 
 ### Logging
 
-`lump_examined`, `test_run` (params: lump, test), `trial_started`,
+`lump_examined`, `test_weighed` and `test_run` (params: lump, test), `trial_started`,
 `trial_reset`. All snake_case, within GA4's limits.
 
 ## Testing
