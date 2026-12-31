@@ -9,6 +9,7 @@ import {
 import { observer } from "mobx-react-lite";
 import { applySnapshot, getSnapshot, onSnapshot } from "mobx-state-tree";
 import { useEffect, useMemo } from "react";
+import { AboutContent } from "./components/about";
 import { CompareTrials } from "./components/compare-trials/compare-trials";
 import { SimulationView } from "./components/simulation-view";
 import { TrialsPanel } from "./components/trials-panel/trials-panel";
@@ -78,12 +79,7 @@ export const App = observer(function App() {
         <SimulationFrame
           simTitle="Collapse!"
           tagline="Which conditions form caves?"
-          infoModalContent={
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-              incididunt ut labore et dolore magna aliqua.
-            </p>
-          }
+          infoModalContent={<AboutContent />}
           standalone={!isEmbedded}
         >
           <SimulationFrame.Trials>
